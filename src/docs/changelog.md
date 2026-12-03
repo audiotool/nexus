@@ -7,7 +7,7 @@ title: 📜 Changelog
 
 To get more background on the changes we make, join our [Discord](https://audiotool.com/discord).
 
-## 0.0.21
+## 0.0.21 & 0.0.22
 
 **The SDK now uses [protobuf-es v2](https://protobufes.com/) and [Connect v2](https://connectrpc.com/docs/web/getting-started), which only affects you if you use the raw API directly.** That means the proto messages of the `api` module, for example as arguments or results of `client.projects`, `client.samples` or the other API clients. Entities and the document API (`t.create`, `t.update`, queries, ...) don't change.
 
