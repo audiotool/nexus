@@ -1,22 +1,26 @@
-import { Any, type PartialMessage } from "@bufbuild/protobuf"
+import { create, type MessageInitShape } from "@bufbuild/protobuf"
 import {
   createClient,
   createRouterTransport,
   type Client,
   type ServiceImpl,
 } from "@connectrpc/connect"
-import { Operation, Status } from "@gen/longrunning/v1/operation_pb"
+import { OperationSchema, StatusSchema } from "@gen/longrunning/v1/operation_pb"
 import {
   SampleConvertDoneErrorType,
-  SampleConvertInfo,
+  SampleConvertInfoSchema,
 } from "@gen/sample/v1/sample_event_pb"
-import { Sample } from "@gen/sample/v1/sample_pb"
-import { SampleService } from "@gen/sample/v1/sample_service_connect"
-import { ListenResponse } from "@gen/sample/v1/sample_service_pb"
+import { type Sample, SampleSchema } from "@gen/sample/v1/sample_pb"
+import {
+  ListenResponse,
+  ListenResponseSchema,
+  SampleService,
+} from "@gen/sample/v1/sample_service_pb"
 import type { RetryingClient } from "@utils/grpc/retrying-client"
 import { sleep } from "@utils/lang"
 import { describe, expect, it, vi } from "vitest"
 import { createSampleDataListener } from "./sample-data-listener"
+import { anyPack } from "@bufbuild/protobuf/wkt"
 
 const { promise: neverResolves } = Promise.withResolvers<never>()
 
@@ -25,7 +29,7 @@ const createListenResponseWithOperation = (props: {
   sample: Sample
   error?: SampleConvertDoneErrorType
   done?: boolean
-  operationError?: PartialMessage<Status>
+  operationError?: MessageInitShape<typeof StatusSchema>
 }): ListenResponse => {
   const {
     sample,
@@ -34,18 +38,18 @@ const createListenResponseWithOperation = (props: {
     operationError,
   } = props
 
-  const convertInfo = new SampleConvertInfo({ sample, error })
+  const convertInfo = create(SampleConvertInfoSchema, { sample, error })
 
-  const operation = new Operation({
+  const operation = create(OperationSchema, {
     name: `operations/${sample.name}`,
-    metadata: Any.pack(convertInfo),
+    metadata: anyPack(SampleConvertInfoSchema, convertInfo),
     done,
     result: operationError
-      ? { case: "error", value: new Status(operationError) }
+      ? { case: "error", value: create(StatusSchema, operationError) }
       : { case: undefined },
   })
 
-  return new ListenResponse({ operation })
+  return create(ListenResponseSchema, { operation })
 }
 
 /** Build a `listen`-only client backed by the supplied service implementation. */
@@ -63,7 +67,7 @@ const createSampleServiceClient = (
 
 describe("SampleDataListener.listenForSample", () => {
   it("resolves with the Sample when a matching ok event is received", async () => {
-    const sample = new Sample({ name: "samples/abc" })
+    const sample = create(SampleSchema, { name: "samples/abc" })
 
     const client = createSampleServiceClient({
       // eslint-disable-next-line @typescript-eslint/require-await
@@ -83,7 +87,7 @@ describe("SampleDataListener.listenForSample", () => {
   })
 
   it("resolves with an Error if the sample conversion errors", async () => {
-    const sample = new Sample({ name: "samples/abc" })
+    const sample = create(SampleSchema, { name: "samples/abc" })
 
     const client = createSampleServiceClient({
       // eslint-disable-next-line @typescript-eslint/require-await
@@ -106,7 +110,7 @@ describe("SampleDataListener.listenForSample", () => {
       // eslint-disable-next-line @typescript-eslint/require-await
       listen: async function* () {
         await neverResolves
-        yield new ListenResponse()
+        yield create(ListenResponseSchema)
       },
     })
 
@@ -128,7 +132,7 @@ describe("SampleDataListener.listenForSample", () => {
       // eslint-disable-next-line @typescript-eslint/require-await
       listen: async function* () {
         await neverResolves
-        yield new ListenResponse()
+        yield create(ListenResponseSchema)
       },
     })
 
@@ -147,7 +151,7 @@ describe("SampleDataListener.listenForSample", () => {
       // eslint-disable-next-line @typescript-eslint/require-await
       listen: async function* () {
         yield createListenResponseWithOperation({
-          sample: new Sample({ name: "samples/other" }),
+          sample: create(SampleSchema, { name: "samples/other" }),
           error: SampleConvertDoneErrorType.NONE,
         })
         await neverResolves
@@ -168,7 +172,7 @@ describe("SampleDataListener.listenForSample", () => {
       // eslint-disable-next-line @typescript-eslint/require-await
       listen: async function* () {
         yield createListenResponseWithOperation({
-          sample: new Sample({ name: "samples/other" }),
+          sample: create(SampleSchema, { name: "samples/other" }),
           error: SampleConvertDoneErrorType.INTERNAL,
         })
         await neverResolves
@@ -185,8 +189,8 @@ describe("SampleDataListener.listenForSample", () => {
   })
 
   it("resolves multiple awaited samples from a single shared stream", async () => {
-    const sample1 = new Sample({ name: "samples/one" })
-    const sample2 = new Sample({ name: "samples/two" })
+    const sample1 = create(SampleSchema, { name: "samples/one" })
+    const sample2 = create(SampleSchema, { name: "samples/two" })
 
     const client = createSampleServiceClient({
       // eslint-disable-next-line @typescript-eslint/require-await
@@ -215,7 +219,7 @@ describe("SampleDataListener.listenForSample", () => {
 
   it("recovers from errors thrown by the listen iterator", async () => {
     vi.spyOn(console, "warn").mockImplementation(() => {})
-    const sample = new Sample({ name: "samples/abc" })
+    const sample = create(SampleSchema, { name: "samples/abc" })
     let threwError = false
 
     const client = createSampleServiceClient({
@@ -246,7 +250,7 @@ describe("SampleDataListener.listenForSample", () => {
       listen: async function* () {
         amListening = true
         await neverResolves
-        yield new ListenResponse()
+        yield create(ListenResponseSchema)
       },
     })
 
@@ -255,7 +259,7 @@ describe("SampleDataListener.listenForSample", () => {
   })
 
   it("stops listening once all pending samples have resolved", async () => {
-    const sample = new Sample({ name: "samples/abc" })
+    const sample = create(SampleSchema, { name: "samples/abc" })
     let keptListening = false
 
     const client = createSampleServiceClient({
@@ -268,7 +272,7 @@ describe("SampleDataListener.listenForSample", () => {
         // We should never reach this; the listener should abort the stream
         // once `resolvers` is empty.
         keptListening = true
-        yield new ListenResponse()
+        yield create(ListenResponseSchema)
         await neverResolves
       },
     })
@@ -278,8 +282,32 @@ describe("SampleDataListener.listenForSample", () => {
     expect(keptListening).toBe(false)
   })
 
+  it.each([
+    ["ok", SampleConvertDoneErrorType.NONE],
+    ["error", SampleConvertDoneErrorType.INTERNAL],
+  ])(
+    "closes the listen stream after the last pending sample resolves (%s)",
+    async (_, error) => {
+      const sample = create(SampleSchema, { name: "samples/abc" })
+      let streamSignal: AbortSignal | undefined
+
+      const client = createSampleServiceClient({
+        // eslint-disable-next-line @typescript-eslint/require-await
+        listen: async function* (_req, context) {
+          streamSignal = context.signal
+          yield createListenResponseWithOperation({ sample, error })
+          await neverResolves
+        },
+      })
+
+      const listener = createSampleDataListener(client)
+      await listener.listenForSample("samples/abc")
+      await vi.waitFor(() => expect(streamSignal?.aborted).toBe(true))
+    },
+  )
+
   it("waits for operation.done before resolving", async () => {
-    const sample = new Sample({ name: "samples/abc" })
+    const sample = create(SampleSchema, { name: "samples/abc" })
 
     const client = createSampleServiceClient({
       // eslint-disable-next-line @typescript-eslint/require-await
@@ -303,7 +331,7 @@ describe("SampleDataListener.listenForSample", () => {
   })
 
   it("resolves with an Error when the operation has an error result", async () => {
-    const sample = new Sample({ name: "samples/abc" })
+    const sample = create(SampleSchema, { name: "samples/abc" })
 
     const client = createSampleServiceClient({
       // eslint-disable-next-line @typescript-eslint/require-await
@@ -328,7 +356,7 @@ describe("SampleDataListener.listenForSample", () => {
       // eslint-disable-next-line @typescript-eslint/require-await
       listen: async function* () {
         await neverResolves
-        yield new ListenResponse()
+        yield create(ListenResponseSchema)
       },
     })
 

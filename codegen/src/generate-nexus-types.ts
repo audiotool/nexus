@@ -1,14 +1,16 @@
 import type { DescField, DescMessage } from "@bufbuild/protobuf"
-import { localName } from "@bufbuild/protoplugin/ecmascript"
+import { getComments } from "@bufbuild/protoplugin"
 import * as opt_pb from "../../src/gen/audiotool/document/v1/opt/opt_pb"
 import { throw_ } from "../../src/utils/lang.js"
 import { ENTITY_GROUPS } from "./entity-groups"
 import type { GeneratedFile } from "./file"
 import { fieldKey } from "./gather-field-defaults"
 import {
+  elementType,
   findOptions,
   formatComments,
   getFieldOptions,
+  isRepeated,
   scalarTypeToTsType,
   toConstructorName,
   toFieldType,
@@ -52,7 +54,7 @@ const generateNexusType = (
     file.print(
       formatNexusFieldComments(field, true, fieldDefaults, fieldTargets),
     )
-    file.print(`${localName(field)}: ${toFieldType(field, file)},`)
+    file.print(`${field.localName}: ${toFieldType(field, file)},`)
   })
   file.print(`}`)
 }
@@ -74,9 +76,10 @@ const generateConstructorType = (
     let fieldIsRequired = false
     let fieldType
     const fieldOptions = getFieldOptions(field)
-    switch (field.fieldKind) {
+    const element = elementType(field)
+    switch (element.kind) {
       case "message": {
-        switch (field.message.name) {
+        switch (element.message.name) {
           // special case for `Address` field: fieldType is location, and field is potentially required
           case "Pointer": {
             fieldType = file.import("NexusLocation", true)
@@ -90,30 +93,28 @@ const generateConstructorType = (
             return
           default:
             fieldType = file.import(
-              toConstructorName(field.message),
+              toConstructorName(element.message),
               true,
-              toNexusGeneratedFilePath(field.message),
+              toNexusGeneratedFilePath(element.message),
             )
         }
         break
       }
       case "scalar":
-        fieldType = scalarTypeToTsType(field.scalar)
+        fieldType = scalarTypeToTsType(element.scalar)
         break
       default: {
-        throw new Error(`unsupported field kind ${field.fieldKind}`)
+        return element satisfies never
       }
     }
-    if (field.repeated) {
+    if (isRepeated(field)) {
       const arrayLength =
         fieldOptions.list?.length ??
         throw_("list length is required for repeated fields")
       fieldType = `${fieldType}[] & { length: ${arrayLength} }`
     }
     file.print(formatNexusFieldComments(field, false, fieldDefaults))
-    file.print(
-      `${localName(field)}${fieldIsRequired ? "" : "?"}: ${fieldType},`,
-    )
+    file.print(`${field.localName}${fieldIsRequired ? "" : "?"}: ${fieldType},`)
   })
   file.print(`}`)
   file.print("\n")
@@ -126,7 +127,7 @@ const formatNexusFieldComments = (
   fieldTargets?: Map<string, string[]>,
 ): string => {
   const opts = getFieldOptions(field)
-  const comments = field.getComments()
+  const comments = getComments(field)
 
   let lines: string[] = []
 
@@ -230,7 +231,7 @@ const formatNexusFieldComments = (
 const formatEntityComments = (message: DescMessage, name?: string): string => {
   const opts = findOptions(message, opt_pb.entity)
 
-  const comments = message.getComments()
+  const comments = getComments(message)
 
   const lines: string[] = []
 

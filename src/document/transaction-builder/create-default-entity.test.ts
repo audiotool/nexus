@@ -1,6 +1,6 @@
-import type { PartialMessage } from "@bufbuild/protobuf"
+import type { MessageInitShape } from "@bufbuild/protobuf"
 
-import type { Bassline } from "@gen/document/v1/entity/bassline/v1/bassline_pb"
+import type { BasslineSchema } from "@gen/document/v1/entity/bassline/v1/bassline_pb"
 import { isValidUUID } from "@utils/is-valid-uuid"
 import { describe, expect, it } from "vitest"
 import { createDefaultEntityMessage } from "./create-default-entity"
@@ -25,7 +25,7 @@ describe("Create entity", () => {
         filterEnvelopeModulationDepth: 0.10000000149011612,
         waveformIndex: 1,
         isActive: true,
-      } satisfies PartialMessage<Bassline>)
+      } satisfies MessageInitShape<typeof BasslineSchema>)
       expect(entity.gain).toBe(1)
 
       expect(isValidUUID(entity.id)).toBeTruthy()

@@ -1,9 +1,10 @@
-import { Any } from "@bufbuild/protobuf"
+import { fromBinary } from "@bufbuild/protobuf"
+import { anyUnpack, AnySchema } from "@bufbuild/protobuf/wkt"
 import { anyEntityToTypeKey, EntityTypeKey } from "@document/entity-utils"
 import { DevicePresetEntityType } from "@document/transaction-builder/prepare-preset"
 import * as docpreset from "@gen/document/v1/preset/v1/preset_pb"
 import { Preset } from "@gen/preset/v1/preset_pb"
-import { PresetService } from "@gen/preset/v1/preset_service_connect"
+import { PresetService } from "@gen/preset/v1/preset_service_pb"
 import { createRetryingPromiseClient } from "@utils/grpc/retrying-client"
 import type { KeepaliveTransport } from "../transport/types"
 import { extractUuid } from "../utils/extract-uuid"
@@ -23,7 +24,6 @@ import {
   type GmInstrumentProgram,
   type GmInstrumentSlug,
 } from "./presets/gm-slugs"
-
 /**
  * A wrapper for the presets API that's more convenient to use than the raw
  * presets API.
@@ -293,9 +293,11 @@ const fetchPresetData = async (prismaPreset: Preset): Promise<NexusPreset> => {
   const binary = await fetch(prismaPreset.dataUrl, {
     credentials: "omit",
   }).then((res) => res.arrayBuffer())
-  const data = new docpreset.Preset()
-  const ok = Any.fromBinary(new Uint8Array(binary)).unpackTo(data)
-  if (!ok) {
+  const data = anyUnpack(
+    fromBinary(AnySchema, new Uint8Array(binary)),
+    docpreset.PresetSchema,
+  )
+  if (data === undefined) {
     throw new Error("Failed to unpack preset data")
   }
   if (data.target === undefined) {

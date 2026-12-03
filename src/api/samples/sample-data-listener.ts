@@ -1,11 +1,14 @@
-import { createRegistry, type Any } from "@bufbuild/protobuf"
+import { anyUnpack, type Any } from "@bufbuild/protobuf/wkt"
 import {
   SampleConvertDoneErrorType,
-  SampleConvertInfo,
+  SampleConvertInfoSchema,
+  type SampleConvertInfo,
 } from "@gen/sample/v1/sample_event_pb"
 import type { Sample } from "@gen/sample/v1/sample_pb"
-import type { SampleService } from "@gen/sample/v1/sample_service_connect"
-import type { ListenResponse } from "@gen/sample/v1/sample_service_pb"
+import {
+  type ListenResponse,
+  SampleService,
+} from "@gen/sample/v1/sample_service_pb"
 import type { RetryingClient } from "@utils/grpc/retrying-client"
 import { sleep } from "@utils/lang"
 
@@ -78,6 +81,18 @@ export const createSampleDataListener = (
       )
       [Symbol.asyncIterator]()
 
+    try {
+      await consumeListen(iter, thisAbortController)
+    } finally {
+      // An open server stream keeps the HTTP/2 session (and a Node process) alive.
+      thisAbortController.abort()
+    }
+  }
+
+  const consumeListen = async (
+    iter: AsyncIterator<ListenResponse>,
+    thisAbortController: AbortController,
+  ): Promise<void> => {
     while (true) {
       if (thisAbortController.signal.aborted) {
         return
@@ -141,9 +156,7 @@ export const createSampleDataListener = (
       }
 
       if (operation.result.case === "error") {
-        resolve(
-          new Error(`Operation error: ${operation.result.value.message}`),
-        )
+        resolve(new Error(`Operation error: ${operation.result.value.message}`))
         resolvers.delete(sampleName)
         if (resolvers.size === 0) {
           return
@@ -206,8 +219,6 @@ export const createSampleDataListener = (
   }
 }
 
-const sampleConvertInfoRegistry = createRegistry(SampleConvertInfo)
-
 /** Parse a {@link SampleConvertInfo} from an `Any` payload. */
 const parseSampleConvertInfo = (
   metadata: Any | undefined,
@@ -215,10 +226,5 @@ const parseSampleConvertInfo = (
   if (metadata === undefined) {
     return undefined
   }
-  if (!metadata.is(SampleConvertInfo)) {
-    return undefined
-  }
-  return metadata.unpack(sampleConvertInfoRegistry) as
-    | SampleConvertInfo
-    | undefined
+  return anyUnpack(metadata, SampleConvertInfoSchema)
 }

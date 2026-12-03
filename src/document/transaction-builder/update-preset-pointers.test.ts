@@ -1,10 +1,11 @@
 import { mustUnpackEntityAs, packedEntity } from "@document/entity-utils"
 
-import { Preset } from "@gen/document/v1/preset/v1/preset_pb"
+import { PresetSchema } from "@gen/document/v1/preset/v1/preset_pb"
 import { describe, expect, it } from "vitest"
 import { createPointerFromNexusPath } from "../schema/converters"
 import { createDefaultEntityMessage } from "./create-default-entity"
 import { updatePresetPointers } from "./update-preset-pointers"
+import { create } from "@bufbuild/protobuf"
 
 describe("updatePresetPointers", () => {
   it("should update pointers to target entity", () => {
@@ -18,7 +19,7 @@ describe("updatePresetPointers", () => {
       "/beatbox9/patternSlots/[3]",
     )
 
-    const preset = new Preset({
+    const preset = create(PresetSchema, {
       target: packedEntity("beatbox9", bb9),
       relatives: [packedEntity("beatbox9Pattern", bb9Pattern)],
     })
@@ -42,7 +43,7 @@ describe("updatePresetPointers", () => {
       "/beatbox9/patternSlots/[3]",
     )
 
-    const preset = new Preset({
+    const preset = create(PresetSchema, {
       target: packedEntity("beatbox9", bb9),
       relatives: [packedEntity("beatbox9Pattern", bb9Pattern)],
     })
@@ -66,7 +67,7 @@ describe("updatePresetPointers", () => {
 
     const currentId = bb9Pattern.id
 
-    const preset = new Preset({
+    const preset = create(PresetSchema, {
       target: packedEntity("beatbox9", bb9),
       relatives: [packedEntity("beatbox9Pattern", bb9Pattern)],
     })
@@ -88,7 +89,7 @@ describe("updatePresetPointers", () => {
       sample.id,
       "/sample",
     )
-    const preset = new Preset({
+    const preset = create(PresetSchema, {
       target: packedEntity("machiniste", machiniste),
       relatives: [packedEntity("sample", sample)],
     })
@@ -117,7 +118,7 @@ describe("updatePresetPointers", () => {
     const groove = createDefaultEntityMessage("groove")
 
     pattern.groove = createPointerFromNexusPath(groove.id, "/groove")
-    const preset = new Preset({
+    const preset = create(PresetSchema, {
       target: packedEntity("machiniste", machiniste),
       relatives: [
         packedEntity("groove", groove),
@@ -148,7 +149,7 @@ describe("updatePresetPointers", () => {
 
     pattern.groove = createPointerFromNexusPath(groove.id, "/groove")
 
-    const preset = new Preset({
+    const preset = create(PresetSchema, {
       target: packedEntity("tonematrix", tonematrix),
       relatives: [
         packedEntity("groove", groove),

@@ -40,7 +40,7 @@ export const createNodeTransport = (): TransportFactory => ({
       // so ask the server not to compress them.
       ...(process.versions.bun !== undefined ? { acceptCompression: [] } : {}),
       jsonOptions: {
-        typeRegistry: opts.typeRegistry,
+        registry: opts.typeRegistry,
       },
       useBinaryFormat: opts.useBinaryFormat,
       interceptors: [

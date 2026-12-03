@@ -6,18 +6,17 @@ import { createPresetUtil, type PresetsAPI } from "./api/preset-api"
 import { createSampleUtil, type SamplesAPI } from "./api/sample-api"
 import { createPATAuth } from "./auth/pat-auth"
 import type { AuthProvider } from "./auth/types"
-import { AudiographService } from "./gen/audiotool/audiograph/v1/audiograph_service_connect"
-import { Preset } from "./gen/audiotool/document/v1/preset/v1/preset_pb"
+import { PresetSchema } from "./gen/audiotool/document/v1/preset/v1/preset_pb"
 import {
-  PluginConvertInfo,
-  PluginValidationInfo,
+  PluginConvertInfoSchema,
+  PluginValidationInfoSchema,
 } from "./gen/audiotool/plugin/event/v1/plugin_event_pb"
-import { PluginAssetService } from "./gen/audiotool/plugin/v1/plugin_asset_service_connect"
-import { PluginService } from "./gen/audiotool/plugin/v1/plugin_service_connect"
-import { ProjectRoleService } from "./gen/audiotool/project/v1/project_role_service_connect"
-import { ProjectService } from "./gen/audiotool/project/v1/project_service_connect"
-import { SampleConvertInfo } from "./gen/audiotool/sample/v1/sample_event_pb"
-import { UserService } from "./gen/audiotool/user/v1/user_service_connect"
+import { PluginAssetService } from "./gen/audiotool/plugin/v1/plugin_asset_service_pb"
+import { PluginService } from "./gen/audiotool/plugin/v1/plugin_service_pb"
+import { ProjectRoleService } from "./gen/audiotool/project/v1/project_role_service_pb"
+import { ProjectService } from "./gen/audiotool/project/v1/project_service_pb"
+import { SampleConvertInfoSchema } from "./gen/audiotool/sample/v1/sample_event_pb"
+import { UserService } from "./gen/audiotool/user/v1/user_service_pb"
 import { createOnlineDocument, SyncedDocument } from "./synced-document"
 import { createBrowserTransportFactory } from "./transport/browser-transport"
 import type { TransportFactory } from "./transport/types"
@@ -112,9 +111,6 @@ export type AudiotoolClient = {
   /** Work with presets - get, apply, and manage device presets. */
   presets: PresetsAPI
 
-  /** Manage audio graphs (waveform plots for samples). */
-  audioGraph: RetryingClient<typeof AudiographService>
-
   /**
    * Find, load, and upload NXS plugins.
    *
@@ -165,10 +161,10 @@ export const createAudiotoolClientInternal = async ({
     baseUrl: "https://rpc.audiotool.com/",
     useBinaryFormat: false,
     typeRegistry: createRegistry(
-      Preset,
-      SampleConvertInfo,
-      PluginConvertInfo,
-      PluginValidationInfo,
+      PresetSchema,
+      SampleConvertInfoSchema,
+      PluginConvertInfoSchema,
+      PluginValidationInfoSchema,
     ),
     getToken,
   })
@@ -188,10 +184,6 @@ export const createAudiotoolClientInternal = async ({
   const users = createRetryingPromiseClient(UserService, rpcTransport)
   const samples = createSampleUtil(rpcTransport)
   const presets = createPresetUtil(rpcTransport)
-  const audioGraph = createRetryingPromiseClient(
-    AudiographService,
-    rpcTransport,
-  )
   const plugins = createPluginUtil(rpcTransport)
   const pluginServices = createRetryingPromiseClient(
     PluginService,
@@ -218,7 +210,6 @@ export const createAudiotoolClientInternal = async ({
     users,
     samples,
     presets,
-    audioGraph,
     plugins,
     pluginServices,
     pluginAssets,

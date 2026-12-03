@@ -1,11 +1,14 @@
-import type { Transaction } from "@gen/document/v1/document_service_pb"
+import {
+  type DocumentService,
+  type Transaction,
+  TransactionSchema,
+} from "@gen/document/v1/document_service_pb"
 import { ValueNotifier } from "@utils/observable-notifier-value"
 import type { NexusGateway, ReadonlyTransaction } from "../gateway"
-
-import type { DocumentService } from "@gen/document/v1/document_service_connect"
 import type { RehomableRetryingClient } from "@utils/grpc/rehomable-retrying-client"
 import type { WasmConsolidator } from "../create-wasm-document-state"
 import { createDocumentServiceConnection } from "./connection"
+import { clone } from "@bufbuild/protobuf"
 
 /** Collab gateway returns a gateway that syncs with a document service.
  */
@@ -62,7 +65,7 @@ export const createCollabGateway = (
       }
 
       // assign uuid to transaction, used by consolidator later
-      t = t.clone()
+      t = clone(TransactionSchema, t)
       t.id = crypto.randomUUID()
       sentTransactions.push(t)
       DEBUG_consolidatorStats.numQueuedCtr++

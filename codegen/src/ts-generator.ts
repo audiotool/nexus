@@ -1,5 +1,5 @@
 import type { DescField, DescFile, DescMessage } from "@bufbuild/protobuf"
-import type { Schema } from "@bufbuild/protoplugin/ecmascript"
+import type { Schema } from "@bufbuild/protoplugin"
 import { GeneratedFile } from "./file"
 import { gatherFieldDefaults } from "./gather-field-defaults"
 import { gatherFieldTargets } from "./gather-field-targets"

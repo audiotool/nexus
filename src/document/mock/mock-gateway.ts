@@ -1,4 +1,5 @@
-import { Transaction } from "@gen/document/v1/document_service_pb"
+import { create } from "@bufbuild/protobuf"
+import { TransactionSchema } from "@gen/document/v1/document_service_pb"
 import { ValueNotifier } from "@utils/observable-notifier-value"
 
 import type { NexusGateway } from "../backend/gateway"
@@ -13,7 +14,7 @@ export const mockNexusGateway = (): NexusGateway => {
     synchronize: () => {
       if (!initialTransactionReturned) {
         initialTransactionReturned = true
-        return [new Transaction()]
+        return [create(TransactionSchema)]
       }
       return "done"
     },

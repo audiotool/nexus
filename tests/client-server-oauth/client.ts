@@ -76,23 +76,19 @@ async function main() {
         }
       })
     )
-  } else if (at.status === "unauthenticated") {
-    statusEl.innerHTML = "<strong>Not logged in</strong>"
-    log("User is not authenticated")
+  } else {
+    if (at.error !== undefined) {
+      statusEl.innerHTML = `<strong>Error:</strong> ${at.error.message}`
+      log(`Authentication error: ${at.error.message}`, "error")
+    } else {
+      statusEl.innerHTML = "<strong>Not logged in</strong>"
+      log("User is not authenticated")
+    }
 
     actionsEl.appendChild(
       createButton("Login with Audiotool", () => {
         log("Redirecting to Audiotool login...")
         at.login()
-      })
-    )
-  } else {
-    statusEl.innerHTML = `<strong>Error:</strong> ${at.error.message}`
-    log(`Authentication error: ${at.error.message}`, "error")
-
-    actionsEl.appendChild(
-      createButton("Retry", () => {
-        at.retry()
       })
     )
   }

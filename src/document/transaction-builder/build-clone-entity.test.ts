@@ -1,5 +1,6 @@
+import { create } from "@bufbuild/protobuf"
 import { packedEntity } from "@document/entity-utils"
-import { Modification } from "@gen/document/v1/document_service_pb"
+import { ModificationSchema } from "@gen/document/v1/document_service_pb"
 import { describe, expect, it } from "vitest"
 import { NexusDocument } from "../document"
 import { buildModificationForEntityClone } from "./build-clone-entity"
@@ -15,7 +16,7 @@ describe("test modification builder for entity clones", () => {
 
     expect(entityId).not.toEqual(tinyGain.id)
     expect(modification).toMatchObject(
-      new Modification({
+      create(ModificationSchema, {
         modification: {
           case: "create",
           value: {
@@ -47,7 +48,7 @@ describe("test modification builder for entity clones", () => {
 
     expect(entityId).not.toEqual(output.id)
     expect(modification).toMatchObject(
-      new Modification({
+      create(ModificationSchema, {
         modification: {
           case: "create",
           value: {

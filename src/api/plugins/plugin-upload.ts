@@ -1,16 +1,27 @@
-import { FieldMask } from "@bufbuild/protobuf"
-import { OperationService } from "@gen/longrunning/v1/operation_connect"
-import type { Operation } from "@gen/longrunning/v1/operation_pb"
+import { create } from "@bufbuild/protobuf"
+import { anyUnpack, FieldMaskSchema } from "@bufbuild/protobuf/wkt"
+import type {
+  Operation,
+  OperationService,
+} from "@gen/longrunning/v1/operation_pb"
 import {
-  PluginConvertInfo,
-  PluginValidationInfo,
+  PluginConvertInfoSchema,
+  PluginValidationInfoSchema,
 } from "@gen/plugin/event/v1/plugin_event_pb"
-import { PluginAsset } from "@gen/plugin/v1/plugin_asset_pb"
-import { PluginAssetService } from "@gen/plugin/v1/plugin_asset_service_connect"
-import type { PluginUploadEndpoint } from "@gen/plugin/v1/plugin_asset_service_pb"
-import { Plugin, PluginVisibility } from "@gen/plugin/v1/plugin_pb"
-import { PluginService } from "@gen/plugin/v1/plugin_service_connect"
-import { PluginValidationType } from "@gen/plugin/v1/plugin_service_pb"
+import { PluginAssetSchema } from "@gen/plugin/v1/plugin_asset_pb"
+import type {
+  PluginAssetService,
+  PluginUploadEndpoint,
+} from "@gen/plugin/v1/plugin_asset_service_pb"
+import {
+  type Plugin,
+  PluginSchema,
+  PluginVisibility,
+} from "@gen/plugin/v1/plugin_pb"
+import {
+  type PluginService,
+  PluginValidationType,
+} from "@gen/plugin/v1/plugin_service_pb"
 import {
   ValidationError,
   type Violation,
@@ -26,7 +37,6 @@ import type {
 } from "../plugin-api"
 import { computeFmxContentSha256 } from "./fmx-content-sha256"
 import { parseFmxDocument } from "./fmx-parameters"
-
 const OPERATION_TIMEOUT_MS = 120_000
 /** Rule violations listed in the error of a rejected upload. The rest are only counted. */
 const LISTED_VIOLATION_COUNT = 20
@@ -159,7 +169,10 @@ export const createPluginUploader = ({
     const response = await plugins.createPlugin({
       // The backend rejects an unspecified visibility, and ignores any other
       // value on creation.
-      plugin: new Plugin({ ...props, visibility: PluginVisibility.UNLISTED }),
+      plugin: create(PluginSchema, {
+        ...props,
+        visibility: PluginVisibility.UNLISTED,
+      }),
     })
     if (response instanceof Error) {
       return new Error("could not create the NXS plugin", { cause: response })
@@ -206,19 +219,18 @@ export const createPluginUploader = ({
     }
     switch (operation.result.case) {
       case "error": {
-        const info = new PluginConvertInfo()
-        const violations =
-          operation.metadata?.unpackTo(info) === true
-            ? (info.report?.violations ?? [])
-            : []
+        const info =
+          operation.metadata &&
+          anyUnpack(operation.metadata, PluginConvertInfoSchema)
+        const violations = info?.report?.violations ?? []
         return new Error(
           describeRejection(violations, operation.result.value.message),
         )
       }
       case "response": {
         // If the same file was uploaded before, this is the existing asset.
-        const asset = new PluginAsset()
-        if (!operation.result.value.unpackTo(asset) || asset.name === "") {
+        const asset = anyUnpack(operation.result.value, PluginAssetSchema)
+        if (asset === undefined || asset.name === "") {
           return new Error("the backend returned no plugin asset")
         }
         return asset.name
@@ -247,7 +259,7 @@ export const createPluginUploader = ({
       ...(visibility !== undefined ? ["visibility"] : []),
     ]
     const updated = await plugins.updatePlugin({
-      plugin: new Plugin({
+      plugin: create(PluginSchema, {
         name: pluginName,
         currentAsset: assetName,
         displayName,
@@ -258,7 +270,7 @@ export const createPluginUploader = ({
             ? undefined
             : toBackendVisibility(visibility),
       }),
-      updateMask: new FieldMask({ paths }),
+      updateMask: create(FieldMaskSchema, { paths }),
     })
     return updated instanceof Error
       ? new Error(
@@ -386,11 +398,12 @@ export const createPluginUploader = ({
         `could not validate the .fmx file: ${operation.result.value.message}`,
       )
     }
-    const info = new PluginValidationInfo()
-    if (operation.metadata?.unpackTo(info) !== true || !info.report) {
+    const report =
+      operation.metadata &&
+      anyUnpack(operation.metadata, PluginValidationInfoSchema)?.report
+    if (!report) {
       return new Error("the backend returned no validation report")
     }
-    const { report } = info
     if (
       report.error !== ValidationError.NONE &&
       report.error !== ValidationError.UNSPECIFIED

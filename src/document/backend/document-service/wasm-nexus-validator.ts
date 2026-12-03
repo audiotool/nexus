@@ -4,18 +4,21 @@
  * This assumes the wasm state has been initialized, otherwise it will throw an error.
  */
 
-import { Modification, Transaction } from "@gen/document/v1/document_service_pb"
+import {
+  type Modification,
+  TransactionSchema,
+} from "@gen/document/v1/document_service_pb"
 import { getWasmDocumentState } from "../create-wasm-document-state"
 import type { NexusValidator } from "../validator"
-
+import { create, isMessage } from "@bufbuild/protobuf"
 export const createWasmNexusValidator = async (): Promise<NexusValidator> => {
   const state = await getWasmDocumentState()
   return {
     validate: (modifications: readonly Modification[]): string | undefined => {
       const ret = state.applyTransaction(
-        new Transaction({ modifications: [...modifications] }),
+        create(TransactionSchema, { modifications: [...modifications] }),
       )
-      if (ret instanceof Transaction) {
+      if (isMessage(ret, TransactionSchema)) {
         return undefined
       }
       return ret

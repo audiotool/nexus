@@ -1,4 +1,5 @@
-import { Pointer } from "@gen/document/v1/pointer_pb"
+import { create } from "@bufbuild/protobuf"
+import { PointerSchema } from "@gen/document/v1/pointer_pb"
 import { hashSymbol } from "@utils/hash-map"
 import { describe, expect, it, vi } from "vitest"
 import { NexusLocation } from "./location"
@@ -52,25 +53,34 @@ describe("NexusLocation", () => {
   describe("equalsPointer", () => {
     it("should compare an equal location and a pointer as equal", () => {
       const location = new NexusLocation("entityId", "tinyGain", [1, 2])
-      const pointer = new Pointer({ entityId: "entityId", fieldIndex: [1, 2] })
+      const pointer = create(PointerSchema, {
+        entityId: "entityId",
+        fieldIndex: [1, 2],
+      })
       expect(location.equalsPointer(pointer)).toBe(true)
     })
 
     it("should compare two locations with different field indices as not equal", () => {
       const location = new NexusLocation("entityId", "tinyGain", [1, 2])
-      const pointer = new Pointer({ entityId: "entityId", fieldIndex: [2, 3] })
+      const pointer = create(PointerSchema, {
+        entityId: "entityId",
+        fieldIndex: [2, 3],
+      })
       expect(location.equalsPointer(pointer)).toBe(false)
     })
 
     it("should compare two locations with different entityIds as not equal", () => {
       const location = new NexusLocation("entityId1", "tinyGain", [1, 2])
-      const pointer = new Pointer({ entityId: "entityId2", fieldIndex: [1, 2] })
+      const pointer = create(PointerSchema, {
+        entityId: "entityId2",
+        fieldIndex: [1, 2],
+      })
       expect(location.equalsPointer(pointer)).toBe(false)
     })
 
     it("should compare two locations with equal ids but subarray indices as non-equal", () => {
       const location = new NexusLocation("entityId", "tinyGain", [1, 2])
-      const pointer = new Pointer({
+      const pointer = create(PointerSchema, {
         entityId: "entityId",
         fieldIndex: [1, 2, 3],
       })
@@ -99,7 +109,7 @@ describe("NexusLocation", () => {
       const location = new NexusLocation("entityId", "tinyGain", [1, 2])
       const pointer = location.toPointerMessage()
       expect(pointer).toMatchObject(
-        new Pointer({
+        create(PointerSchema, {
           entityId: "entityId",
           fieldIndex: [1, 2],
         }),
@@ -158,7 +168,7 @@ describe("NexusLocation", () => {
 
   describe("fromPointerMessage", () => {
     it("should create a NexusLocation from a Pointer message", () => {
-      const pointer = new Pointer({
+      const pointer = create(PointerSchema, {
         entityId: "entityId",
         fieldIndex: [1, 2],
       })
@@ -172,7 +182,7 @@ describe("NexusLocation", () => {
     })
 
     it("should not resolve type if pointer is empty", () => {
-      const pointer = new Pointer({
+      const pointer = create(PointerSchema, {
         entityId: "",
         fieldIndex: [],
       })
@@ -182,7 +192,7 @@ describe("NexusLocation", () => {
     })
 
     it("should throw if entity type couldn't be resolved", () => {
-      const pointer = new Pointer({
+      const pointer = create(PointerSchema, {
         entityId: "bla-bla",
         fieldIndex: [],
       })

@@ -1,7 +1,7 @@
 import type { DescMessage } from "@bufbuild/protobuf"
-import { localName } from "@bufbuild/protoplugin/ecmascript"
 import type { GeneratedFile } from "./file"
 import { messageIsEntity } from "./ts-generator"
+import { elementType, isRepeated } from "./utils"
 
 export const generateSchemaPaths = (
   file: GeneratedFile,
@@ -42,19 +42,20 @@ export const generateSchemaPaths = (
                 ),
             )
             .map((field) => {
-              const fieldName = `"${localName(field)}"`
+              const fieldName = `"${field.localName}"`
+              const element = elementType(field)
               if (
-                field.fieldKind === "message" &&
-                !["Empty", "Pointer"].includes(field.message.name)
+                element.kind === "message" &&
+                !["Empty", "Pointer"].includes(element.message.name)
               ) {
-                const messageTypeName = toPathTypeName(field.message)
-                if (field.repeated) {
+                const messageTypeName = toPathTypeName(element.message)
+                if (isRepeated(field)) {
                   return `Submessage<${fieldName}, Submessage<Arr<number>, ${messageTypeName}>>`
                 } else {
                   return `Submessage<${fieldName}, ${messageTypeName}>`
                 }
               }
-              if (field.repeated) {
+              if (isRepeated(field)) {
                 const fieldNumbers = [...Array(5).keys()]
                   .map((i) => `${i}`)
                   .join(" | ")
@@ -89,7 +90,7 @@ export const generateSchemaPaths = (
     .filter((msg) => messageIsEntity(msg))
     .map(
       (msg) =>
-        `Submessage<"${entityNames.get(msg.typeName) ?? localName(msg)}", ${toPathTypeName(msg)}>`,
+        `Submessage<"${entityNames.get(msg.typeName) ?? msg.name}", ${toPathTypeName(msg)}>`,
     )
     .join(" | \n")}
   }\``)

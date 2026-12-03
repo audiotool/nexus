@@ -1,10 +1,11 @@
+import { create } from "@bufbuild/protobuf"
 import { Code, ConnectError } from "@connectrpc/connect"
 import type { RehomableRetryingClient } from "@utils/grpc/rehomable-retrying-client"
-import type { DocumentService } from "@gen/document/v1/document_service_connect"
+import type { DocumentService } from "@gen/document/v1/document_service_pb"
 import {
-  ApplyTransactionsResponse,
-  PingResponse,
-  Transaction,
+  ApplyTransactionsResponseSchema,
+  PingResponseSchema,
+  TransactionSchema,
 } from "@gen/document/v1/document_service_pb"
 import { ValueNotifier } from "@utils/observable-notifier-value"
 import { beforeEach, describe, expect, it, vi } from "vitest"
@@ -50,9 +51,9 @@ const createMockDocumentService = (): MockDocumentService => {
   return {
     attach: vi.fn((_req, opts) => attachUntilAborted(opts?.signal)),
     applyTransactions: vi.fn(() =>
-      Promise.resolve(new ApplyTransactionsResponse()),
+      Promise.resolve(create(ApplyTransactionsResponseSchema)),
     ),
-    ping: vi.fn(() => Promise.resolve(new PingResponse())),
+    ping: vi.fn(() => Promise.resolve(create(PingResponseSchema))),
     rehome: vi.fn(() => Promise.resolve(undefined)),
     resetRehomeBackoff: vi.fn(),
     rehoming,
@@ -117,13 +118,13 @@ describe("createDocumentServiceConnection", () => {
               )
             }),
         )
-        .mockResolvedValue(new ApplyTransactionsResponse())
+        .mockResolvedValue(create(ApplyTransactionsResponseSchema))
 
       const connection = createDocumentServiceConnection(
         documentService,
         "test",
       )
-      const result = connection.sendNextTransaction(new Transaction())
+      const result = connection.sendNextTransaction(create(TransactionSchema))
       await firstSendStarted.promise
       documentService.rehoming.setValue(true)
       documentService.rehoming.setValue(false)
@@ -146,7 +147,7 @@ describe("createDocumentServiceConnection", () => {
               )
             }),
         )
-        .mockResolvedValue(new PingResponse())
+        .mockResolvedValue(create(PingResponseSchema))
 
       const connection = createDocumentServiceConnection(
         documentService,
@@ -225,13 +226,13 @@ describe("createDocumentServiceConnection", () => {
               )
             }),
         )
-        .mockResolvedValue(new ApplyTransactionsResponse())
+        .mockResolvedValue(create(ApplyTransactionsResponseSchema))
       vi.mocked(documentService.ping).mockImplementationOnce(
         async (_request, options) => {
           await firstSendStarted.promise
           // RetryingClient calls onRetry when the ping times out.
           options?.onRetry?.(new ConnectError("timeout", Code.DeadlineExceeded))
-          return new PingResponse()
+          return create(PingResponseSchema)
         },
       )
 
@@ -239,7 +240,9 @@ describe("createDocumentServiceConnection", () => {
         documentService,
         "test",
       )
-      const result = await connection.sendNextTransaction(new Transaction())
+      const result = await connection.sendNextTransaction(
+        create(TransactionSchema),
+      )
 
       expect(result).toBeUndefined()
       await connection.terminate()

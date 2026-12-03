@@ -1,4 +1,5 @@
 import {
+  entityMessageSchema,
   entityMessageToTypeKey,
   type EntityMessage,
   type EntityTypeKey,
@@ -15,12 +16,13 @@ export const createEntity = <T extends EntityTypeKey>(
 ): NexusEntity => {
   const type = entityMessageToTypeKey(entityMessage)
   // convert the proto message to a `fields` object for a `NexusEntity`
-  const fields = createNexusFields(
+  const fields = createNexusFields({
     getEntityType,
-    type,
-    entityMessage,
-    new NexusLocation(entityMessage.id, type, []),
-  ) as EntityTypes[T]
+    entityType: type,
+    schema: entityMessageSchema(entityMessage),
+    message: entityMessage,
+    location: new NexusLocation(entityMessage.id, type, []),
+  }) as EntityTypes[T]
 
   return new NexusEntity(new NexusLocation(entityMessage.id, type, []), fields)
 }

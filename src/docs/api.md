@@ -37,7 +37,6 @@ denotes a method taking {@link api.CreateProjectRequest} and returning {@link ap
 | `client.plugins` | {@link api.PluginsAPI} | Find, load, and upload NXS plugins |
 | `client.pluginServices` | {@link api.PluginService} | Raw plugin service, for example to upload icons |
 | `client.pluginAssets` | {@link api.PluginAssetService} | Upload and manage plugin files |
-| `client.audioGraph` | {@link api.AudiographService} | Get audio graphs (waveforms) |
 
 ## Cheat sheet
 
@@ -77,10 +76,6 @@ Pass an {@link api.SampleMeta} (or a plain `{ name, durationSeconds, bpm? }`) to
 
 - list, delete, update users
 - upload user avatars
-
-**`client.audioGraph`** ({@link api.AudiographService}):
-
-- get audio graphs (vector graphics used in the sample browser)
 
 **`client.presets`** ({@link api.PresetsAPI}):
 

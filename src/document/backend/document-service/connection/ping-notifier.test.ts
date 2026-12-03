@@ -1,11 +1,12 @@
-import type { PartialMessage } from "@bufbuild/protobuf"
+import type { MessageInitShape } from "@bufbuild/protobuf"
+import { create } from "@bufbuild/protobuf"
 import type { RehomableRetryingClient } from "@utils/grpc/rehomable-retrying-client"
 import type { RetryingClient } from "@utils/grpc/retrying-client"
-import type { DocumentService } from "@gen/document/v1/document_service_connect"
-import {
-  PingResponse,
-  type PingRequest,
+import type {
+  DocumentService,
+  PingRequestSchema,
 } from "@gen/document/v1/document_service_pb"
+import { PingResponseSchema } from "@gen/document/v1/document_service_pb"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import { createPingNotifier, PING_TIMEOUT_MS } from "./ping-notifier"
 
@@ -22,7 +23,7 @@ describe("ping-notifier", () => {
   })
   it("should ping the backend", () => {
     const documentService = createDocumentService(() =>
-      Promise.resolve(new PingResponse({})),
+      Promise.resolve(create(PingResponseSchema, {})),
     )
     createPingNotifier(documentService, "test")
     vi.advanceTimersByTime(1000)
@@ -31,7 +32,7 @@ describe("ping-notifier", () => {
 
   it("should pass a timeout to the ping call", () => {
     const documentService = createDocumentService(() =>
-      Promise.resolve(new PingResponse({})),
+      Promise.resolve(create(PingResponseSchema, {})),
     )
     createPingNotifier(documentService, "test")
     expect(documentService.ping).toHaveBeenCalledWith(
@@ -67,7 +68,7 @@ describe("ping-notifier", () => {
 
   it("should send a new ping without crashing when reconnect aborts the in-flight one", async () => {
     const documentService = createDocumentService(
-      (_: PartialMessage<PingRequest>, opts) =>
+      (_: MessageInitShape<typeof PingRequestSchema>, opts) =>
         new Promise((resolve) => {
           // A ping retrying against a backend that is gone: only an abort settles it,
           // and RetryingClient returns the abort as an error.
@@ -92,7 +93,7 @@ describe("ping-notifier", () => {
       const pingCompleted = Promise.withResolvers<void>()
       const documentService = createDocumentService(() => {
         pingCompleted.resolve()
-        return Promise.resolve(new PingResponse({}))
+        return Promise.resolve(create(PingResponseSchema, {}))
       })
 
       // create notifier
@@ -116,7 +117,7 @@ describe("ping-notifier", () => {
       // resolve a promise we can await to know when the ping call is complete.
       const pingCompleted = Promise.withResolvers<void>()
       const documentService = createDocumentService(
-        async (_: PartialMessage<PingRequest>, opts) => {
+        async (_: MessageInitShape<typeof PingRequestSchema>, opts) => {
           // wait a task scheduling interval before emitting false
           // so the we can attach an event listener first. This is slightly awkward
           // js task scheduling shenanigans but it works.
@@ -129,7 +130,7 @@ describe("ping-notifier", () => {
           // onRetry by contract of RetryingClient is called when a network call fails.
           opts?.onRetry?.(new Error("test"))
           pingCompleted.resolve()
-          return new PingResponse({})
+          return create(PingResponseSchema, {})
         },
       )
 

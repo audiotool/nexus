@@ -18,6 +18,8 @@ import { type Empty } from "@gen/document/v1/empty_nexus"
  *
  *  The effective delay time is step_count*step_length.
  *
+ *  Deprecated: rarely used, use the mixer Delay or Pulsar instead
+ *
  *
  * @category Device Entities*/
 export type StompboxDelay = {

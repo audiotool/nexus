@@ -1,6 +1,9 @@
+import { create, isMessage } from "@bufbuild/protobuf"
 import { Code, ConnectError, createRouterTransport } from "@connectrpc/connect"
-import { DocumentService } from "@gen/document/v1/document_service_connect"
-import { PingResponse } from "@gen/document/v1/document_service_pb"
+import {
+  DocumentService,
+  PingResponseSchema,
+} from "@gen/document/v1/document_service_pb"
 import { createRetryingPromiseClient } from "@utils/grpc/retrying-client"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import type { KeepaliveTransport } from "../../../transport/types"
@@ -12,7 +15,7 @@ const createClientFailingWith = (codes: Code[]) => {
     if (code !== undefined) {
       throw new ConnectError("failed", code)
     }
-    return new PingResponse({})
+    return create(PingResponseSchema, {})
   })
   const transport = createRouterTransport(({ service }) => {
     service(DocumentService, { ping })
@@ -40,7 +43,7 @@ describe("DOCUMENT_SERVICE_RETRY_OPTIONS", () => {
       const response = client.ping({})
       await vi.advanceTimersByTimeAsync(1_100)
 
-      expect(await response).toBeInstanceOf(PingResponse)
+      expect(isMessage(await response, PingResponseSchema)).toBe(true)
       expect(ping).toHaveBeenCalledTimes(2)
     },
   )
@@ -61,7 +64,7 @@ describe("DOCUMENT_SERVICE_RETRY_OPTIONS", () => {
     // 1 s, then 2 s for every following retry, plus up to 10% jitter
     await vi.advanceTimersByTimeAsync(1_100 + 4 * 2_000)
 
-    expect(await response).toBeInstanceOf(PingResponse)
+    expect(isMessage(await response, PingResponseSchema)).toBe(true)
     expect(ping).toHaveBeenCalledTimes(6)
   })
 })

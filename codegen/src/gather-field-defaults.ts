@@ -3,8 +3,8 @@ import {
   type DescMessage,
   ScalarType,
 } from "@bufbuild/protobuf"
-import { localName } from "@bufbuild/protoplugin/ecmascript"
 import { entityDefaultsMap } from "../../src/document/transaction-builder/defaults/index"
+import { elementType, isRepeated } from "./utils"
 
 /**
  * Collects the default value of every field from the SDK's defaults objects,
@@ -21,20 +21,21 @@ export const gatherFieldDefaults = (
 
   const visit = (message: DescMessage, defaults: Record<string, unknown>) => {
     for (const field of message.fields) {
-      const value = defaults[localName(field)]
+      const value = defaults[field.localName]
       if (value === undefined) {
         continue
       }
-      if (field.fieldKind === "message") {
+      const element = elementType(field)
+      if (element.kind === "message") {
         if (
-          field.message.name === "Pointer" ||
-          field.message.name === "Empty"
+          element.message.name === "Pointer" ||
+          element.message.name === "Empty"
         ) {
           continue
         }
-        const nested = field.repeated ? (value as unknown[]) : [value]
+        const nested = isRepeated(field) ? (value as unknown[]) : [value]
         nested.forEach((v) =>
-          visit(field.message, v as Record<string, unknown>),
+          visit(element.message, v as Record<string, unknown>),
         )
         continue
       }
@@ -81,7 +82,7 @@ const formatValue = (field: DescField, value: unknown): string | undefined => {
   }
   if (
     typeof value === "number" &&
-    field.fieldKind === "scalar" &&
+    (field.fieldKind === "scalar" || field.fieldKind === "list") &&
     field.scalar === ScalarType.FLOAT
   ) {
     return shortestFloat32(value)

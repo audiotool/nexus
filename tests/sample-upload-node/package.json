@@ -6,9 +6,10 @@
     "start": "npx tsx src/main.ts"
   },
   "dependencies": {
-    "@audiotool/nexus": "link:../.."
+    "@audiotool/nexus": "file:../.."
   },
   "devDependencies": {
+    "@types/node": "^25.2.3",
     "tsx": "^4",
     "typescript": "^5"
   }

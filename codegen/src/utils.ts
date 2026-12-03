@@ -1,15 +1,17 @@
-import type {
-  AnyMessage,
-  DescField,
-  DescFile,
-  DescMessage,
-  Extension,
-  FieldOptions,
-  MessageOptions,
+import {
+  create,
+  getOption,
+  hasOption,
+  ScalarType,
+  type DescField,
+  type DescFile,
+  type DescMessage,
 } from "@bufbuild/protobuf"
-import { getExtension, hasExtension, ScalarType } from "@bufbuild/protobuf"
+import type { GenExtension } from "@bufbuild/protobuf/codegenv2"
+import type { FieldOptions, MessageOptions } from "@bufbuild/protobuf/wkt"
 
 import * as opt_pb from "../../src/gen/audiotool/document/v1/opt/opt_pb"
+import { TargetType } from "../../src/gen/audiotool/document/v1/opt/opt_pb"
 import { throw_ } from "../../src/utils/lang.js"
 import type { GeneratedFile } from "./file"
 import type { NexusFieldOptions } from "./options"
@@ -35,13 +37,49 @@ export const toOptionsName = (message: DescMessage): string =>
 export const toConstructorName = (message: DescMessage): string =>
   `${message.name}Constructor`
 
+/** The type of a field's value, or of its elements if the field is repeated. */
+export type ElementType =
+  | { kind: "scalar"; scalar: ScalarType }
+  | { kind: "message"; message: DescMessage }
+
+/** protobuf-es models repeated fields as their own field kind ("list"); nexus
+ * reasons about the element type and whether the field is repeated separately. */
+export const elementType = (field: DescField): ElementType => {
+  switch (field.fieldKind) {
+    case "scalar":
+      return { kind: "scalar", scalar: field.scalar }
+    case "message":
+      return { kind: "message", message: field.message }
+    case "list":
+      switch (field.listKind) {
+        case "scalar":
+          return { kind: "scalar", scalar: field.scalar }
+        case "message":
+          return { kind: "message", message: field.message }
+        case "enum":
+          throw new Error(`unsupported list kind ${field.listKind}`)
+        default:
+          return field satisfies never
+      }
+    case "enum":
+    case "map":
+      throw new Error(`unsupported field kind ${field.fieldKind}`)
+    default:
+      return field satisfies never
+  }
+}
+
+export const isRepeated = (field: DescField): boolean =>
+  field.fieldKind === "list"
+
 /** Given a DescField, returns the type in the NexusType */
 export const toFieldType = (field: DescField, file: GeneratedFile): string => {
   // the type of the field. Will be wrapped in `ArrayField` in case the field is repeated
   let innerType: string
-  switch (field.fieldKind) {
+  const element = elementType(field)
+  switch (element.kind) {
     case "scalar": {
-      const tsType = scalarTypeToTsType(field.scalar)
+      const tsType = scalarTypeToTsType(element.scalar)
       // use the default type argument if field is mutable, looks a bit cleaner
       const mutabilityModifier = fieldIsImmutable(field) ? "immut" : "mut"
       innerType = `${file.import("PrimitiveField", false)}<${tsType}, "${mutabilityModifier}">`
@@ -49,7 +87,7 @@ export const toFieldType = (field: DescField, file: GeneratedFile): string => {
     }
 
     case "message": {
-      if (field.message.name === "Pointer") {
+      if (element.message.name === "Pointer") {
         const mutabilityModifier = fieldIsImmutable(field) ? "immut" : "mut"
         innerType = `${file.import("PrimitiveField", false)}<${file.import(
           "NexusLocation",
@@ -57,19 +95,19 @@ export const toFieldType = (field: DescField, file: GeneratedFile): string => {
         )}, "${mutabilityModifier}">`
       } else {
         innerType = `${file.import("NexusObject", false)}<${file.import(
-          toTypeName(field.message),
+          toTypeName(element.message),
           true,
-          toNexusGeneratedFilePath(field.message),
+          toNexusGeneratedFilePath(element.message),
         )}>`
       }
       break
     }
 
     default:
-      throw new Error(`unsupported field kind ${field.fieldKind}`)
+      return element satisfies never
   }
 
-  if (field.repeated) {
+  if (isRepeated(field)) {
     const options =
       getFieldOptions(field).list ??
       throw_("repeated fields must have list option")
@@ -79,64 +117,43 @@ export const toFieldType = (field: DescField, file: GeneratedFile): string => {
   return innerType
 }
 
-/**
- * The way buf-ES handles options is very verbose, this make it simpler.
- * Returns the field option asked for with `option`, if present, else
- * undefined.
- *
- * See example usages for example vaslues of `option`.
- *
- * Note that while the signature of this function looks ok at call sites,
- * the definition is disgusting, please improve if you know how.
- *
- */
-export const findOptions = <
-  D extends DescField | DescMessage,
-  O extends Extension<FieldOptions | MessageOptions, any>,
->(
-  desc: D,
-  option: O,
-): O extends Extension<AnyMessage, infer U> ? U | undefined : undefined => {
-  const opts = desc.proto.options
-  if (opts === undefined || !hasExtension(opts, option)) {
-    // sorry for this weird type assertion, also for the weird return type,
-    // it comes down to this weird  proto-es thing of anything having to be
-    // `T extends Message<T>` and don't really want to deal with it, feel free
-    // to give it a go
-    return undefined as ReturnType<typeof findOptions>
-  }
-  return getExtension(opts, option)
-}
+/** Returns the option `option` set on `desc`, or undefined if it isn't set. */
+export const findOptions = <Value>(
+  desc: DescField | DescMessage,
+  option:
+    GenExtension<FieldOptions, Value> | GenExtension<MessageOptions, Value>,
+): Value | undefined =>
+  hasOption(desc, option) ? (getOption(desc, option) as Value) : undefined
 
 export const getFieldOptions = (field: DescField): NexusFieldOptions => {
   const result: NexusFieldOptions = {}
   // value options - pointer, bool, number
-  switch (field.fieldKind) {
+  const element = elementType(field)
+  switch (element.kind) {
     case "message": {
-      if (field.message.name === "Pointer") {
+      if (element.message.name === "Pointer") {
         const pointerOpts =
           findOptions(field, opt_pb.pointer) ??
           throw_(
             `couldn't find pointer options in pointer field: ${field.name}`,
           )
         result["pointer"] = {
-          target: opt_pb.TargetType[
-            pointerOpts.target
-          ] as keyof typeof opt_pb.TargetType,
+          target: TargetType[pointerOpts.target] as keyof typeof TargetType,
           required: pointerOpts.required,
         }
       }
       break
     }
     case "scalar": {
-      switch (field.scalar) {
+      switch (element.scalar) {
         case ScalarType.BOOL: {
-          result["bool"] = findOptions(field, opt_pb.bool) ?? new opt_pb.Bool()
+          result["bool"] =
+            findOptions(field, opt_pb.bool) ?? create(opt_pb.BoolSchema)
           break
         }
         case ScalarType.FLOAT:
           result["float"] =
-            findOptions(field, opt_pb.float) ?? new opt_pb.Float()
+            findOptions(field, opt_pb.float) ?? create(opt_pb.FloatSchema)
 
           if (result["float"] !== undefined) {
             if (result["float"].range !== undefined) {
@@ -149,15 +166,15 @@ export const getFieldOptions = (field: DescField): NexusFieldOptions => {
           break
         case ScalarType.INT32:
           result["int32"] =
-            findOptions(field, opt_pb.int32) ?? new opt_pb.Int32()
+            findOptions(field, opt_pb.int32) ?? create(opt_pb.Int32Schema)
           break
         case ScalarType.UINT32:
           result["uint32"] =
-            findOptions(field, opt_pb.uint32) ?? new opt_pb.UInt32()
+            findOptions(field, opt_pb.uint32) ?? create(opt_pb.UInt32Schema)
           break
         case ScalarType.STRING:
           result["string"] =
-            findOptions(field, opt_pb.string$) ?? new opt_pb.String()
+            findOptions(field, opt_pb.string$) ?? create(opt_pb.StringSchema)
           break
       }
     }
@@ -169,7 +186,7 @@ export const getFieldOptions = (field: DescField): NexusFieldOptions => {
     if (fieldOptions !== undefined) {
       result["target"] = {
         is: fieldOptions.is.map(
-          (type) => opt_pb.TargetType[type] as keyof typeof opt_pb.TargetType,
+          (type) => TargetType[type] as keyof typeof TargetType,
         ),
       }
       result.immutable = fieldOptions.immutable
@@ -178,16 +195,16 @@ export const getFieldOptions = (field: DescField): NexusFieldOptions => {
 
   // list options
   {
-    if (field.repeated) {
+    if (isRepeated(field)) {
       let listOpts = findOptions(field, opt_pb.list)
       if (listOpts === undefined) {
-        listOpts = new opt_pb.ListOptions()
+        listOpts = create(opt_pb.ListOptionsSchema)
       }
 
       result["list"] = {
         length: listOpts.length,
         elementIs: listOpts.elementIs.map(
-          (type) => opt_pb.TargetType[type] as keyof typeof opt_pb.TargetType,
+          (type) => TargetType[type] as keyof typeof TargetType,
         ),
       }
     }

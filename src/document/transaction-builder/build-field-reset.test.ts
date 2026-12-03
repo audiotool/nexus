@@ -1,4 +1,4 @@
-import { Modification } from "@gen/document/v1/document_service_pb"
+import { ModificationSchema } from "@gen/document/v1/document_service_pb"
 import { beforeEach, describe, expect, it } from "vitest"
 import { NexusDocument } from "../document"
 import { buildModificationForFieldReset } from "./build-field-reset"
@@ -6,6 +6,7 @@ import { audioSplitterDefaults } from "./defaults/audio-splitter"
 import { noteSplitterDefaults } from "./defaults/note-splitter"
 import { quantumDefaults } from "./defaults/quantum"
 import { tinyGainDefaults } from "./defaults/tiny-gain"
+import { create } from "@bufbuild/protobuf"
 
 type TestContext = {
   nexus: NexusDocument
@@ -39,7 +40,7 @@ describe("buildModificationForFieldReset", () => {
 
     const modification = buildModificationForFieldReset(tinyGain.fields.gain)
     expect(modification).toMatchObject(
-      new Modification({
+      create(ModificationSchema, {
         modification: {
           case: "update",
           value: {
@@ -73,7 +74,7 @@ describe("buildModificationForFieldReset", () => {
           audioSplitter.fields.splitCoords.fields.x,
         )
         expect(modification).toMatchObject(
-          new Modification({
+          create(ModificationSchema, {
             modification: {
               case: "update",
               value: {
@@ -116,7 +117,7 @@ describe("buildModificationForFieldReset", () => {
           quantum.fields.splitFrequencyHz.array[0],
         )
         expect(modification).toMatchObject(
-          new Modification({
+          create(ModificationSchema, {
             modification: {
               case: "update",
               value: {
@@ -164,7 +165,7 @@ describe("buildModificationForFieldReset", () => {
           noteSplitter.fields.channels.array[0].fields.velocityModulation,
         )
         expect(modification).toMatchObject(
-          new Modification({
+          create(ModificationSchema, {
             modification: {
               case: "update",
               value: {

@@ -16,6 +16,8 @@ import { type Empty } from "@gen/document/v1/empty_nexus"
  *
  *  The Kobolt, a very simple 16 channel mixer.
  *
+ *  Deprecated: No longer widely used, other devices like Minimixer, Centroid or Mixer cover the same use cases
+ *
  *
  * @category Device Entities*/
 export type Kobolt = {

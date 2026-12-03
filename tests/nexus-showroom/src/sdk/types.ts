@@ -3,7 +3,7 @@
  * Kept simple and readable - no fancy TypeScript tricks.
  */
 
-import type { ObservableValue } from "../../../../dist/utils"
+import type { ObservableValue } from "@audiotool/nexus/utils"
 
 /** Information about the current project */
 export type ProjectStats = {

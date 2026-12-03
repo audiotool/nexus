@@ -20,6 +20,7 @@
   },
   "dependencies": {
     "@audiotool/nexus": "file:../..",
+    "@bufbuild/protobuf": "^2.17.0",
     "prismjs": "^1.30.0"
   }
 }

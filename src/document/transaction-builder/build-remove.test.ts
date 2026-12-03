@@ -1,4 +1,8 @@
-import { Delete, Modification } from "@gen/document/v1/document_service_pb"
+import { create } from "@bufbuild/protobuf"
+import {
+  DeleteSchema,
+  ModificationSchema,
+} from "@gen/document/v1/document_service_pb"
 import { describe, expect, it } from "vitest"
 import { buildModificationForRemove } from "./build-remove"
 
@@ -7,10 +11,10 @@ describe("test build remove modification", () => {
     const id = crypto.randomUUID()
     const modif = buildModificationForRemove(id)
     expect(modif).toMatchObject(
-      new Modification({
+      create(ModificationSchema, {
         modification: {
           case: "delete",
-          value: new Delete({
+          value: create(DeleteSchema, {
             entityId: id,
           }),
         },

@@ -1,11 +1,14 @@
+import { create } from "@bufbuild/protobuf"
+import { timestampDate } from "@bufbuild/protobuf/wkt"
 import { NexusEntity } from "@document/entity"
 import {
-  Sample,
+  type Sample,
   SampleClearance,
+  SampleSchema,
   SampleType,
   SampleUsage,
 } from "@gen/sample/v1/sample_pb"
-import { SampleService } from "@gen/sample/v1/sample_service_connect"
+import { SampleService } from "@gen/sample/v1/sample_service_pb"
 import { extractUuid } from "@utils/extract-uuid"
 import { neverThrowingFetch } from "@utils/fetch/never-throwing-fetch"
 import { createRetryingPromiseClient } from "@utils/grpc/retrying-client"
@@ -565,8 +568,8 @@ const protoToSamplePending = (sample: Sample): SamplePending => ({
   kind: protoToKind[sample.sampleType],
   visibility: protoToVisibility[sample.usage],
   tags: sample.tags,
-  createTime: sample.createTime?.toDate(),
-  updateTime: sample.updateTime?.toDate(),
+  createTime: sample.createTime && timestampDate(sample.createTime),
+  updateTime: sample.updateTime && timestampDate(sample.updateTime),
 })
 
 // The server returns a single waveform URL whose filename is `3840_both.json.gz`.
@@ -686,7 +689,7 @@ export const createSampleUtil = (transport: KeepaliveTransport): SamplesAPI => {
         ? new Blob([options.file], { type: "application/octet-stream" })
         : options.file
 
-    const sampleProto = new Sample({
+    const sampleProto = create(SampleSchema, {
       displayName: options.displayName,
       description: options.description ?? "",
       bpm: options.bpm ?? 0,

@@ -1,7 +1,8 @@
 import { packEntity, unpackEntity } from "@document/entity-utils"
-import { Preset } from "@gen/document/v1/preset/v1/preset_pb"
+import { type Preset, PresetSchema } from "@gen/document/v1/preset/v1/preset_pb"
 import { throw_ } from "@utils/lang"
 import { deduplicateEntitiesById, visitPointers } from "./entity-message-utils"
+import { create } from "@bufbuild/protobuf"
 
 /** This function prepares the pointers of a new preset. It does two things:
  * * the target entity id of the preset gets replaced with an existing  entity id
@@ -56,7 +57,7 @@ export const updatePresetPointers = (
         throw_("preset contains pointer to unknown entity")
     })
   })
-  return new Preset({
+  return create(PresetSchema, {
     relatives: relatives.map((e) => packEntity(e)),
     target: packEntity(target),
   })

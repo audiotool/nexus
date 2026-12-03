@@ -1,11 +1,12 @@
 // Builds the proto image that both buf.gen.yaml templates generate from, and
 // removes the fields in HIDDEN_FIELDS from it.
 
+import { fromBinary, toBinary } from "@bufbuild/protobuf"
 import {
   type DescriptorProto,
   type FileDescriptorProto,
-  FileDescriptorSet,
-} from "@bufbuild/protobuf"
+  FileDescriptorSetSchema,
+} from "@bufbuild/protobuf/wkt"
 import { spawnSync } from "node:child_process"
 import { readFileSync, writeFileSync } from "node:fs"
 import path from "node:path"
@@ -20,7 +21,6 @@ const PATHS = [
   "audiotool/preset/",
   "audiotool/user/",
   "audiotool/sample/",
-  "audiotool/audiograph/",
   "audiotool/auth/",
   "audiotool/longrunning/",
   "audiotool/plugin/",
@@ -119,7 +119,7 @@ const visitMessages = (
 }
 
 const hideFields = () => {
-  const image = FileDescriptorSet.fromBinary(readFileSync(IMAGE_PATH))
+  const image = fromBinary(FileDescriptorSetSchema, readFileSync(IMAGE_PATH))
   const remaining = new Set(HIDDEN_FIELDS)
 
   for (const file of image.file) {
@@ -139,7 +139,7 @@ const hideFields = () => {
     )
   }
 
-  writeFileSync(IMAGE_PATH, image.toBinary())
+  writeFileSync(IMAGE_PATH, toBinary(FileDescriptorSetSchema, image))
 }
 
 buildImage()

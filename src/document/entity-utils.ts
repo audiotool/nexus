@@ -1,4 +1,12 @@
-import { Any, createRegistry } from "@bufbuild/protobuf"
+import {
+  clone,
+  create,
+  createRegistry,
+  type DescMessage,
+  type MessageInitShape,
+  type MessageShape,
+} from "@bufbuild/protobuf"
+import { anyPack, anyUnpack, type Any } from "@bufbuild/protobuf/wkt"
 import type {
   ConstructorTypes,
   EntityTypes,
@@ -44,7 +52,7 @@ export type EntityConstructorType<T extends EntityTypeKey = EntityTypeKey> =
 /** The type URL of an entity as it's in `proto.Any`. Example:
  *
  * ```
- * const any = Any.pack(new Rasselbock({ ... }))
+ * const any = anyPack(RasselbockSchema, create(RasselbockSchema, { ... }))
  * // note: this fails bcs any can contain anything, so type casting will be required
  * any.typeUrl satisfies EntityTypeUrl
  * ```
@@ -55,11 +63,12 @@ export type EntityTypeUrl = keyof typeof entityUrlToTypeKey
 export type EntityTypeUrlToKey<T extends EntityTypeUrl = EntityTypeUrl> =
   (typeof entityUrlToTypeKey)[T]
 
-/** Maps the type key to an instance of the proto message. */
+/** Maps the type key to the proto message. */
 export type EntityMessage<T extends EntityTypeKey = EntityTypeKey> =
-  InstanceType<EntityMessageClass<T>>
+  MessageShape<EntityMessageSchema<T>>
 
-export type EntityMessageClass<T extends EntityTypeKey> =
+/** Maps the type key to the schema of the proto message. */
+export type EntityMessageSchema<T extends EntityTypeKey = EntityTypeKey> =
   (typeof entityMessageTypes)[T]
 
 export const entityTypeKeyToUrl = (
@@ -82,12 +91,20 @@ export const anyEntityToTypeKey = (
 }
 
 export const entityMessageToTypeKey = (msg: EntityMessage): EntityTypeKey =>
-  entityUrlToTypeKey[
-    msg.getType().typeName as keyof typeof entityUrlToTypeKey
-  ] ?? throw_()
+  entityUrlToTypeKey[msg.$typeName] ?? throw_()
+
+/** Returns the schema of an entity message, as needed by functions like
+ * `toBinary`, `clone` or `equals` from `@bufbuild/protobuf`. */
+export const entityMessageSchema = (msg: EntityMessage): DescMessage =>
+  entityMessageTypes[entityMessageToTypeKey(msg)]
+
+/** Deep-copies an entity message, preserving its concrete message type. */
+export const cloneEntityMessage = <T extends EntityMessage>(message: T): T =>
+  clone(entityMessageSchema(message), message) as T
 
 /** Convert an entity message to an any message. */
-export const packEntity = (message: EntityMessage): Any => Any.pack(message)
+export const packEntity = (message: EntityMessage): Any =>
+  anyPack(entityMessageSchema(message), message)
 
 const entityTypeRegistry = createRegistry(...Object.values(entityMessageTypes))
 
@@ -99,7 +116,7 @@ export const unpackEntity = (
     return undefined
   }
 
-  return entity.unpack(entityTypeRegistry) as EntityMessage | undefined
+  return anyUnpack(entity, entityTypeRegistry) as EntityMessage | undefined
 }
 
 /** Like unpackEntity, but if the any message passed is undefined, or the unpacking fails, it throws an error. */
@@ -120,11 +137,17 @@ export const mustUnpackEntityAs = <T extends EntityTypeKey>(
   return mustUnpackEntity(entity) as EntityMessage<T>
 }
 
-/** Syntax sugar to create & pack an entity easily. Instead of `Any.pack(new Foo({...}))`, just type `packedEntity("foo", {...})`.*/
+/** Syntax sugar to create & pack an entity easily. Instead of `anyPack(FooSchema, create(FooSchema, {...}))`, just type `packedEntity("foo", {...})`.*/
 export const packedEntity = <T extends EntityTypeKey>(
   type: T,
   params: DeepPartial<EntityMessage<T>>,
-): Any => Any.pack(new entityMessageTypes[type](params))
+): Any => {
+  const schema: DescMessage = entityMessageTypes[type]
+  return anyPack(
+    schema,
+    create(schema, params as MessageInitShape<DescMessage>),
+  )
+}
 
 export const getEntityTypeKeyFromProtoName = (name: string): EntityTypeKey =>
   (name.charAt(0).toLowerCase() + name.slice(1)) as EntityTypeKey

@@ -5,27 +5,27 @@ import {
   type AudioDevice,
   type AudioDeviceConstructor,
 } from "@gen/document/v1/entity/audio_device/v1/audio_device_nexus"
-import { AudioDevice as AudioDevice_pb } from "@gen/document/v1/entity/audio_device/v1/audio_device_pb"
+import { AudioDeviceSchema } from "@gen/document/v1/entity/audio_device/v1/audio_device_pb"
 import {
   type AudioMerger,
   type AudioMergerConstructor,
 } from "@gen/document/v1/entity/audio_merger/v1/audio_merger_nexus"
-import { AudioMerger as AudioMerger_pb } from "@gen/document/v1/entity/audio_merger/v1/audio_merger_pb"
+import { AudioMergerSchema } from "@gen/document/v1/entity/audio_merger/v1/audio_merger_pb"
 import {
   type AudioSplitter,
   type AudioSplitterConstructor,
 } from "@gen/document/v1/entity/audio_splitter/v1/audio_splitter_nexus"
-import { AudioSplitter as AudioSplitter_pb } from "@gen/document/v1/entity/audio_splitter/v1/audio_splitter_pb"
+import { AudioSplitterSchema } from "@gen/document/v1/entity/audio_splitter/v1/audio_splitter_pb"
 import {
   type AutoFilter,
   type AutoFilterConstructor,
 } from "@gen/document/v1/entity/auto_filter/v1/auto_filter_nexus"
-import { AutoFilter as AutoFilter_pb } from "@gen/document/v1/entity/auto_filter/v1/auto_filter_pb"
+import { AutoFilterSchema } from "@gen/document/v1/entity/auto_filter/v1/auto_filter_pb"
 import {
   type BandSplitter,
   type BandSplitterConstructor,
 } from "@gen/document/v1/entity/band_splitter/v1/band_splitter_nexus"
-import { BandSplitter as BandSplitter_pb } from "@gen/document/v1/entity/band_splitter/v1/band_splitter_pb"
+import { BandSplitterSchema } from "@gen/document/v1/entity/band_splitter/v1/band_splitter_pb"
 import {
   type Bassline,
   type BasslineConstructor,
@@ -33,8 +33,8 @@ import {
   type BasslinePatternConstructor,
 } from "@gen/document/v1/entity/bassline/v1/bassline_nexus"
 import {
-  Bassline as Bassline_pb,
-  BasslinePattern as BasslinePattern_pb,
+  BasslinePatternSchema,
+  BasslineSchema,
 } from "@gen/document/v1/entity/bassline/v1/bassline_pb"
 import {
   type Beatbox8,
@@ -43,8 +43,8 @@ import {
   type Beatbox8PatternConstructor,
 } from "@gen/document/v1/entity/beatbox8/v1/beatbox8_nexus"
 import {
-  Beatbox8 as Beatbox8_pb,
-  Beatbox8Pattern as Beatbox8Pattern_pb,
+  Beatbox8PatternSchema,
+  Beatbox8Schema,
 } from "@gen/document/v1/entity/beatbox8/v1/beatbox8_pb"
 import {
   type Beatbox9,
@@ -53,8 +53,8 @@ import {
   type Beatbox9PatternConstructor,
 } from "@gen/document/v1/entity/beatbox9/v1/beatbox9_nexus"
 import {
-  Beatbox9 as Beatbox9_pb,
-  Beatbox9Pattern as Beatbox9Pattern_pb,
+  Beatbox9PatternSchema,
+  Beatbox9Schema,
 } from "@gen/document/v1/entity/beatbox9/v1/beatbox9_pb"
 import {
   type Centroid,
@@ -63,84 +63,84 @@ import {
   type CentroidConstructor,
 } from "@gen/document/v1/entity/centroid/v1/centroid_nexus"
 import {
-  Centroid as Centroid_pb,
-  CentroidChannel as CentroidChannel_pb,
+  CentroidChannelSchema,
+  CentroidSchema,
 } from "@gen/document/v1/entity/centroid/v1/centroid_pb"
 import {
   type Config,
   type ConfigConstructor,
 } from "@gen/document/v1/entity/config/v1/config_nexus"
-import { Config as Config_pb } from "@gen/document/v1/entity/config/v1/config_pb"
+import { ConfigSchema } from "@gen/document/v1/entity/config/v1/config_pb"
 import {
   type Crossfader,
   type CrossfaderConstructor,
 } from "@gen/document/v1/entity/crossfader/v1/crossfader_nexus"
-import { Crossfader as Crossfader_pb } from "@gen/document/v1/entity/crossfader/v1/crossfader_pb"
+import { CrossfaderSchema } from "@gen/document/v1/entity/crossfader/v1/crossfader_pb"
 import {
   type Curve,
   type CurveConstructor,
 } from "@gen/document/v1/entity/curve/v1/curve_nexus"
-import { Curve as Curve_pb } from "@gen/document/v1/entity/curve/v1/curve_pb"
+import { CurveSchema } from "@gen/document/v1/entity/curve/v1/curve_pb"
 import {
   type DesktopAudioCable,
   type DesktopAudioCableConstructor,
 } from "@gen/document/v1/entity/desktop_audio_cable/v1/desktop_audio_cable_nexus"
-import { DesktopAudioCable as DesktopAudioCable_pb } from "@gen/document/v1/entity/desktop_audio_cable/v1/desktop_audio_cable_pb"
+import { DesktopAudioCableSchema } from "@gen/document/v1/entity/desktop_audio_cable/v1/desktop_audio_cable_pb"
 import {
   type DesktopNoteCable,
   type DesktopNoteCableConstructor,
 } from "@gen/document/v1/entity/desktop_note_cable/v1/desktop_note_cable_nexus"
-import { DesktopNoteCable as DesktopNoteCable_pb } from "@gen/document/v1/entity/desktop_note_cable/v1/desktop_note_cable_pb"
+import { DesktopNoteCableSchema } from "@gen/document/v1/entity/desktop_note_cable/v1/desktop_note_cable_pb"
 import {
   type Exciter,
   type ExciterConstructor,
 } from "@gen/document/v1/entity/exciter/v1/exciter_nexus"
-import { Exciter as Exciter_pb } from "@gen/document/v1/entity/exciter/v1/exciter_pb"
+import { ExciterSchema } from "@gen/document/v1/entity/exciter/v1/exciter_pb"
 import {
   type FmxDevice,
   type FmxDeviceConstructor,
 } from "@gen/document/v1/entity/fmx_device/v1/fmx_device_nexus"
-import { FmxDevice as FmxDevice_pb } from "@gen/document/v1/entity/fmx_device/v1/fmx_device_pb"
+import { FmxDeviceSchema } from "@gen/document/v1/entity/fmx_device/v1/fmx_device_pb"
 import {
   type Gakki,
   type GakkiConstructor,
 } from "@gen/document/v1/entity/gakki/v1/gakki_nexus"
-import { Gakki as Gakki_pb } from "@gen/document/v1/entity/gakki/v1/gakki_pb"
+import { GakkiSchema } from "@gen/document/v1/entity/gakki/v1/gakki_pb"
 import {
   type GenericVst3PluginBeta,
   type GenericVst3PluginBetaConstructor,
 } from "@gen/document/v1/entity/generic_vst3_plugin_beta/v1/generic_vst3_plugin_beta_nexus"
-import { GenericVst3PluginBeta as GenericVst3PluginBeta_pb } from "@gen/document/v1/entity/generic_vst3_plugin_beta/v1/generic_vst3_plugin_beta_pb"
+import { GenericVst3PluginBetaSchema } from "@gen/document/v1/entity/generic_vst3_plugin_beta/v1/generic_vst3_plugin_beta_pb"
 import {
   type GraphicalEQ,
   type GraphicalEQConstructor,
 } from "@gen/document/v1/entity/graphical_eq/v1/graphical_eq_nexus"
-import { GraphicalEQ as GraphicalEQ_pb } from "@gen/document/v1/entity/graphical_eq/v1/graphical_eq_pb"
+import { GraphicalEQSchema } from "@gen/document/v1/entity/graphical_eq/v1/graphical_eq_pb"
 import {
   type Gravity,
   type GravityConstructor,
 } from "@gen/document/v1/entity/gravity/v1/gravity_nexus"
-import { Gravity as Gravity_pb } from "@gen/document/v1/entity/gravity/v1/gravity_pb"
+import { GravitySchema } from "@gen/document/v1/entity/gravity/v1/gravity_pb"
 import {
   type Groove,
   type GrooveConstructor,
 } from "@gen/document/v1/entity/groove/v1/groove_nexus"
-import { Groove as Groove_pb } from "@gen/document/v1/entity/groove/v1/groove_pb"
+import { GrooveSchema } from "@gen/document/v1/entity/groove/v1/groove_pb"
 import {
   type Heisenberg,
   type HeisenbergConstructor,
 } from "@gen/document/v1/entity/heisenberg/v1/heisenberg_nexus"
-import { Heisenberg as Heisenberg_pb } from "@gen/document/v1/entity/heisenberg/v1/heisenberg_pb"
+import { HeisenbergSchema } from "@gen/document/v1/entity/heisenberg/v1/heisenberg_pb"
 import {
   type Helmholtz,
   type HelmholtzConstructor,
 } from "@gen/document/v1/entity/helmholtz/v1/helmholtz_nexus"
-import { Helmholtz as Helmholtz_pb } from "@gen/document/v1/entity/helmholtz/v1/helmholtz_pb"
+import { HelmholtzSchema } from "@gen/document/v1/entity/helmholtz/v1/helmholtz_pb"
 import {
   type Kobolt,
   type KoboltConstructor,
 } from "@gen/document/v1/entity/kobolt/v1/kobolt_nexus"
-import { Kobolt as Kobolt_pb } from "@gen/document/v1/entity/kobolt/v1/kobolt_pb"
+import { KoboltSchema } from "@gen/document/v1/entity/kobolt/v1/kobolt_pb"
 import {
   type Machiniste,
   type MachinisteConstructor,
@@ -148,8 +148,8 @@ import {
   type MachinistePatternConstructor,
 } from "@gen/document/v1/entity/machiniste/v1/machiniste_nexus"
 import {
-  Machiniste as Machiniste_pb,
-  MachinistePattern as MachinistePattern_pb,
+  MachinistePatternSchema,
+  MachinisteSchema,
 } from "@gen/document/v1/entity/machiniste/v1/machiniste_pb"
 import {
   type MatrixArpeggiator,
@@ -158,94 +158,94 @@ import {
   type MatrixArpeggiatorPatternConstructor,
 } from "@gen/document/v1/entity/matrix_arpeggiator/v1/matrix_arpeggiator_nexus"
 import {
-  MatrixArpeggiator as MatrixArpeggiator_pb,
-  MatrixArpeggiatorPattern as MatrixArpeggiatorPattern_pb,
+  MatrixArpeggiatorPatternSchema,
+  MatrixArpeggiatorSchema,
 } from "@gen/document/v1/entity/matrix_arpeggiator/v1/matrix_arpeggiator_pb"
 import {
   type MicroTuningOctave,
   type MicroTuningOctaveConstructor,
 } from "@gen/document/v1/entity/micro_tuning_octave/v1/micro_tuning_octave_nexus"
-import { MicroTuningOctave as MicroTuningOctave_pb } from "@gen/document/v1/entity/micro_tuning_octave/v1/micro_tuning_octave_pb"
+import { MicroTuningOctaveSchema } from "@gen/document/v1/entity/micro_tuning_octave/v1/micro_tuning_octave_pb"
 import {
   type Minimixer,
   type MinimixerConstructor,
 } from "@gen/document/v1/entity/minimixer/v1/minimixer_nexus"
-import { Minimixer as Minimixer_pb } from "@gen/document/v1/entity/minimixer/v1/minimixer_pb"
+import { MinimixerSchema } from "@gen/document/v1/entity/minimixer/v1/minimixer_pb"
 import {
   type MixerAux,
   type MixerAuxConstructor,
 } from "@gen/document/v1/entity/mixer/v1/mixer_aux_nexus"
-import { MixerAux as MixerAux_pb } from "@gen/document/v1/entity/mixer/v1/mixer_aux_pb"
+import { MixerAuxSchema } from "@gen/document/v1/entity/mixer/v1/mixer_aux_pb"
 import {
   type MixerAuxRoute,
   type MixerAuxRouteConstructor,
 } from "@gen/document/v1/entity/mixer/v1/mixer_aux_route_nexus"
-import { MixerAuxRoute as MixerAuxRoute_pb } from "@gen/document/v1/entity/mixer/v1/mixer_aux_route_pb"
+import { MixerAuxRouteSchema } from "@gen/document/v1/entity/mixer/v1/mixer_aux_route_pb"
 import {
   type MixerChannel,
   type MixerChannelConstructor,
 } from "@gen/document/v1/entity/mixer/v1/mixer_channel_nexus"
-import { MixerChannel as MixerChannel_pb } from "@gen/document/v1/entity/mixer/v1/mixer_channel_pb"
+import { MixerChannelSchema } from "@gen/document/v1/entity/mixer/v1/mixer_channel_pb"
 import {
   type MixerDelayAux,
   type MixerDelayAuxConstructor,
 } from "@gen/document/v1/entity/mixer/v1/mixer_delay_aux_nexus"
-import { MixerDelayAux as MixerDelayAux_pb } from "@gen/document/v1/entity/mixer/v1/mixer_delay_aux_pb"
+import { MixerDelayAuxSchema } from "@gen/document/v1/entity/mixer/v1/mixer_delay_aux_pb"
 import {
   type MixerGroup,
   type MixerGroupConstructor,
 } from "@gen/document/v1/entity/mixer/v1/mixer_group_nexus"
-import { MixerGroup as MixerGroup_pb } from "@gen/document/v1/entity/mixer/v1/mixer_group_pb"
+import { MixerGroupSchema } from "@gen/document/v1/entity/mixer/v1/mixer_group_pb"
 import {
   type MixerMaster,
   type MixerMasterConstructor,
 } from "@gen/document/v1/entity/mixer/v1/mixer_master_nexus"
-import { MixerMaster as MixerMaster_pb } from "@gen/document/v1/entity/mixer/v1/mixer_master_pb"
+import { MixerMasterSchema } from "@gen/document/v1/entity/mixer/v1/mixer_master_pb"
 import {
   type MixerReverbAux,
   type MixerReverbAuxConstructor,
 } from "@gen/document/v1/entity/mixer/v1/mixer_reverb_aux_nexus"
-import { MixerReverbAux as MixerReverbAux_pb } from "@gen/document/v1/entity/mixer/v1/mixer_reverb_aux_pb"
+import { MixerReverbAuxSchema } from "@gen/document/v1/entity/mixer/v1/mixer_reverb_aux_pb"
 import {
   type MixerSideChainCable,
   type MixerSideChainCableConstructor,
 } from "@gen/document/v1/entity/mixer/v1/mixer_side_chain_cable_nexus"
-import { MixerSideChainCable as MixerSideChainCable_pb } from "@gen/document/v1/entity/mixer/v1/mixer_side_chain_cable_pb"
+import { MixerSideChainCableSchema } from "@gen/document/v1/entity/mixer/v1/mixer_side_chain_cable_pb"
 import {
   type MixerStripGrouping,
   type MixerStripGroupingConstructor,
 } from "@gen/document/v1/entity/mixer/v1/mixer_strip_grouping_nexus"
-import { MixerStripGrouping as MixerStripGrouping_pb } from "@gen/document/v1/entity/mixer/v1/mixer_strip_grouping_pb"
+import { MixerStripGroupingSchema } from "@gen/document/v1/entity/mixer/v1/mixer_strip_grouping_pb"
 import {
   type NoteSplitter,
   type NoteSplitterConstructor,
 } from "@gen/document/v1/entity/note_splitter/v1/note_splitter_nexus"
-import { NoteSplitter as NoteSplitter_pb } from "@gen/document/v1/entity/note_splitter/v1/note_splitter_pb"
+import { NoteSplitterSchema } from "@gen/document/v1/entity/note_splitter/v1/note_splitter_pb"
 import {
   type Panorama,
   type PanoramaConstructor,
 } from "@gen/document/v1/entity/panorama/v1/panorama_nexus"
-import { Panorama as Panorama_pb } from "@gen/document/v1/entity/panorama/v1/panorama_pb"
+import { PanoramaSchema } from "@gen/document/v1/entity/panorama/v1/panorama_pb"
 import {
   type Pulsar,
   type PulsarConstructor,
 } from "@gen/document/v1/entity/pulsar/v1/pulsar_nexus"
-import { Pulsar as Pulsar_pb } from "@gen/document/v1/entity/pulsar/v1/pulsar_pb"
+import { PulsarSchema } from "@gen/document/v1/entity/pulsar/v1/pulsar_pb"
 import {
   type Pulverisateur,
   type PulverisateurConstructor,
 } from "@gen/document/v1/entity/pulverisateur/v1/pulverisateur_nexus"
-import { Pulverisateur as Pulverisateur_pb } from "@gen/document/v1/entity/pulverisateur/v1/pulverisateur_pb"
+import { PulverisateurSchema } from "@gen/document/v1/entity/pulverisateur/v1/pulverisateur_pb"
 import {
   type Quantum,
   type QuantumConstructor,
 } from "@gen/document/v1/entity/quantum/v1/quantum_nexus"
-import { Quantum as Quantum_pb } from "@gen/document/v1/entity/quantum/v1/quantum_pb"
+import { QuantumSchema } from "@gen/document/v1/entity/quantum/v1/quantum_pb"
 import {
   type Quasar,
   type QuasarConstructor,
 } from "@gen/document/v1/entity/quasar/v1/quasar_nexus"
-import { Quasar as Quasar_pb } from "@gen/document/v1/entity/quasar/v1/quasar_pb"
+import { QuasarSchema } from "@gen/document/v1/entity/quasar/v1/quasar_pb"
 import {
   type Rasselbock,
   type RasselbockConstructor,
@@ -253,169 +253,169 @@ import {
   type RasselbockPatternConstructor,
 } from "@gen/document/v1/entity/rasselbock/v1/rasselbock_nexus"
 import {
-  Rasselbock as Rasselbock_pb,
-  RasselbockPattern as RasselbockPattern_pb,
+  RasselbockPatternSchema,
+  RasselbockSchema,
 } from "@gen/document/v1/entity/rasselbock/v1/rasselbock_pb"
 import {
   type RingModulator,
   type RingModulatorConstructor,
 } from "@gen/document/v1/entity/ring_modulator/v1/ring_modulator_nexus"
-import { RingModulator as RingModulator_pb } from "@gen/document/v1/entity/ring_modulator/v1/ring_modulator_pb"
+import { RingModulatorSchema } from "@gen/document/v1/entity/ring_modulator/v1/ring_modulator_pb"
 import {
   type Sample,
   type SampleConstructor,
 } from "@gen/document/v1/entity/sample/v1/sample_nexus"
-import { Sample as Sample_pb } from "@gen/document/v1/entity/sample/v1/sample_pb"
+import { SampleSchema } from "@gen/document/v1/entity/sample/v1/sample_pb"
 import {
   type Space,
   type SpaceConstructor,
 } from "@gen/document/v1/entity/space/v1/space_nexus"
-import { Space as Space_pb } from "@gen/document/v1/entity/space/v1/space_pb"
+import { SpaceSchema } from "@gen/document/v1/entity/space/v1/space_pb"
 import {
   type SpitfireLabsVst3Plugin,
   type SpitfireLabsVst3PluginConstructor,
 } from "@gen/document/v1/entity/spitfire_labs_vst3_plugin/v1/spitfire_labs_vst3_plugin_nexus"
-import { SpitfireLabsVst3Plugin as SpitfireLabsVst3Plugin_pb } from "@gen/document/v1/entity/spitfire_labs_vst3_plugin/v1/spitfire_labs_vst3_plugin_pb"
+import { SpitfireLabsVst3PluginSchema } from "@gen/document/v1/entity/spitfire_labs_vst3_plugin/v1/spitfire_labs_vst3_plugin_pb"
 import {
   type StereoEnhancer,
   type StereoEnhancerConstructor,
 } from "@gen/document/v1/entity/stereo_enhancer/v1/stereo_enhancer_nexus"
-import { StereoEnhancer as StereoEnhancer_pb } from "@gen/document/v1/entity/stereo_enhancer/v1/stereo_enhancer_pb"
+import { StereoEnhancerSchema } from "@gen/document/v1/entity/stereo_enhancer/v1/stereo_enhancer_pb"
 import {
   type StompboxChorus,
   type StompboxChorusConstructor,
 } from "@gen/document/v1/entity/stompbox_chorus/v1/stompbox_chorus_nexus"
-import { StompboxChorus as StompboxChorus_pb } from "@gen/document/v1/entity/stompbox_chorus/v1/stompbox_chorus_pb"
+import { StompboxChorusSchema } from "@gen/document/v1/entity/stompbox_chorus/v1/stompbox_chorus_pb"
 import {
   type StompboxCompressor,
   type StompboxCompressorConstructor,
 } from "@gen/document/v1/entity/stompbox_compressor/v1/stompbox_compressor_nexus"
-import { StompboxCompressor as StompboxCompressor_pb } from "@gen/document/v1/entity/stompbox_compressor/v1/stompbox_compressor_pb"
+import { StompboxCompressorSchema } from "@gen/document/v1/entity/stompbox_compressor/v1/stompbox_compressor_pb"
 import {
   type StompboxCrusher,
   type StompboxCrusherConstructor,
 } from "@gen/document/v1/entity/stompbox_crusher/v1/stompbox_crusher_nexus"
-import { StompboxCrusher as StompboxCrusher_pb } from "@gen/document/v1/entity/stompbox_crusher/v1/stompbox_crusher_pb"
+import { StompboxCrusherSchema } from "@gen/document/v1/entity/stompbox_crusher/v1/stompbox_crusher_pb"
 import {
   type StompboxDelay,
   type StompboxDelayConstructor,
 } from "@gen/document/v1/entity/stompbox_delay/v1/stompbox_delay_nexus"
-import { StompboxDelay as StompboxDelay_pb } from "@gen/document/v1/entity/stompbox_delay/v1/stompbox_delay_pb"
+import { StompboxDelaySchema } from "@gen/document/v1/entity/stompbox_delay/v1/stompbox_delay_pb"
 import {
   type StompboxFlanger,
   type StompboxFlangerConstructor,
 } from "@gen/document/v1/entity/stompbox_flanger/v1/stompbox_flanger_nexus"
-import { StompboxFlanger as StompboxFlanger_pb } from "@gen/document/v1/entity/stompbox_flanger/v1/stompbox_flanger_pb"
+import { StompboxFlangerSchema } from "@gen/document/v1/entity/stompbox_flanger/v1/stompbox_flanger_pb"
 import {
   type StompboxGate,
   type StompboxGateConstructor,
 } from "@gen/document/v1/entity/stompbox_gate/v1/stompbox_gate_nexus"
-import { StompboxGate as StompboxGate_pb } from "@gen/document/v1/entity/stompbox_gate/v1/stompbox_gate_pb"
+import { StompboxGateSchema } from "@gen/document/v1/entity/stompbox_gate/v1/stompbox_gate_pb"
 import {
   type StompboxParametricEqualizer,
   type StompboxParametricEqualizerConstructor,
 } from "@gen/document/v1/entity/stompbox_parametric_equalizer/v1/stompbox_parametric_equalizer_nexus"
-import { StompboxParametricEqualizer as StompboxParametricEqualizer_pb } from "@gen/document/v1/entity/stompbox_parametric_equalizer/v1/stompbox_parametric_equalizer_pb"
+import { StompboxParametricEqualizerSchema } from "@gen/document/v1/entity/stompbox_parametric_equalizer/v1/stompbox_parametric_equalizer_pb"
 import {
   type StompboxPhaser,
   type StompboxPhaserConstructor,
 } from "@gen/document/v1/entity/stompbox_phaser/v1/stompbox_phaser_nexus"
-import { StompboxPhaser as StompboxPhaser_pb } from "@gen/document/v1/entity/stompbox_phaser/v1/stompbox_phaser_pb"
+import { StompboxPhaserSchema } from "@gen/document/v1/entity/stompbox_phaser/v1/stompbox_phaser_pb"
 import {
   type StompboxPitchDelay,
   type StompboxPitchDelayConstructor,
 } from "@gen/document/v1/entity/stompbox_pitch_delay/v1/stompbox_pitch_delay_nexus"
-import { StompboxPitchDelay as StompboxPitchDelay_pb } from "@gen/document/v1/entity/stompbox_pitch_delay/v1/stompbox_pitch_delay_pb"
+import { StompboxPitchDelaySchema } from "@gen/document/v1/entity/stompbox_pitch_delay/v1/stompbox_pitch_delay_pb"
 import {
   type StompboxReverb,
   type StompboxReverbConstructor,
 } from "@gen/document/v1/entity/stompbox_reverb/v1/stompbox_reverb_nexus"
-import { StompboxReverb as StompboxReverb_pb } from "@gen/document/v1/entity/stompbox_reverb/v1/stompbox_reverb_pb"
+import { StompboxReverbSchema } from "@gen/document/v1/entity/stompbox_reverb/v1/stompbox_reverb_pb"
 import {
   type StompboxSlope,
   type StompboxSlopeConstructor,
 } from "@gen/document/v1/entity/stompbox_slope/v1/stompbox_slope_nexus"
-import { StompboxSlope as StompboxSlope_pb } from "@gen/document/v1/entity/stompbox_slope/v1/stompbox_slope_pb"
+import { StompboxSlopeSchema } from "@gen/document/v1/entity/stompbox_slope/v1/stompbox_slope_pb"
 import {
   type StompboxStereoDetune,
   type StompboxStereoDetuneConstructor,
 } from "@gen/document/v1/entity/stompbox_stereo_detune/v1/stompbox_stereo_detune_nexus"
-import { StompboxStereoDetune as StompboxStereoDetune_pb } from "@gen/document/v1/entity/stompbox_stereo_detune/v1/stompbox_stereo_detune_pb"
+import { StompboxStereoDetuneSchema } from "@gen/document/v1/entity/stompbox_stereo_detune/v1/stompbox_stereo_detune_pb"
 import {
   type StompboxTube,
   type StompboxTubeConstructor,
 } from "@gen/document/v1/entity/stompbox_tube/v1/stompbox_tube_nexus"
-import { StompboxTube as StompboxTube_pb } from "@gen/document/v1/entity/stompbox_tube/v1/stompbox_tube_pb"
+import { StompboxTubeSchema } from "@gen/document/v1/entity/stompbox_tube/v1/stompbox_tube_pb"
 import {
   type AudioRegion,
   type AudioRegionConstructor,
 } from "@gen/document/v1/entity/timeline/v1/audio/audio_region_nexus"
-import { AudioRegion as AudioRegion_pb } from "@gen/document/v1/entity/timeline/v1/audio/audio_region_pb"
+import { AudioRegionSchema } from "@gen/document/v1/entity/timeline/v1/audio/audio_region_pb"
 import {
   type AudioTrack,
   type AudioTrackConstructor,
 } from "@gen/document/v1/entity/timeline/v1/audio/audio_track_nexus"
-import { AudioTrack as AudioTrack_pb } from "@gen/document/v1/entity/timeline/v1/audio/audio_track_pb"
+import { AudioTrackSchema } from "@gen/document/v1/entity/timeline/v1/audio/audio_track_pb"
 import {
   type AutomationCollection,
   type AutomationCollectionConstructor,
 } from "@gen/document/v1/entity/timeline/v1/automation/automation_collection_nexus"
-import { AutomationCollection as AutomationCollection_pb } from "@gen/document/v1/entity/timeline/v1/automation/automation_collection_pb"
+import { AutomationCollectionSchema } from "@gen/document/v1/entity/timeline/v1/automation/automation_collection_pb"
 import {
   type AutomationEvent,
   type AutomationEventConstructor,
 } from "@gen/document/v1/entity/timeline/v1/automation/automation_event_nexus"
-import { AutomationEvent as AutomationEvent_pb } from "@gen/document/v1/entity/timeline/v1/automation/automation_event_pb"
+import { AutomationEventSchema } from "@gen/document/v1/entity/timeline/v1/automation/automation_event_pb"
 import {
   type AutomationRegion,
   type AutomationRegionConstructor,
 } from "@gen/document/v1/entity/timeline/v1/automation/automation_region_nexus"
-import { AutomationRegion as AutomationRegion_pb } from "@gen/document/v1/entity/timeline/v1/automation/automation_region_pb"
+import { AutomationRegionSchema } from "@gen/document/v1/entity/timeline/v1/automation/automation_region_pb"
 import {
   type AutomationTrack,
   type AutomationTrackConstructor,
 } from "@gen/document/v1/entity/timeline/v1/automation/automation_track_nexus"
-import { AutomationTrack as AutomationTrack_pb } from "@gen/document/v1/entity/timeline/v1/automation/automation_track_pb"
+import { AutomationTrackSchema } from "@gen/document/v1/entity/timeline/v1/automation/automation_track_pb"
 import {
   type TempoAutomationTrack,
   type TempoAutomationTrackConstructor,
 } from "@gen/document/v1/entity/timeline/v1/automation/tempo_automation_track_nexus"
-import { TempoAutomationTrack as TempoAutomationTrack_pb } from "@gen/document/v1/entity/timeline/v1/automation/tempo_automation_track_pb"
+import { TempoAutomationTrackSchema } from "@gen/document/v1/entity/timeline/v1/automation/tempo_automation_track_pb"
 import {
   type NoteCollection,
   type NoteCollectionConstructor,
 } from "@gen/document/v1/entity/timeline/v1/note/note_collection_nexus"
-import { NoteCollection as NoteCollection_pb } from "@gen/document/v1/entity/timeline/v1/note/note_collection_pb"
+import { NoteCollectionSchema } from "@gen/document/v1/entity/timeline/v1/note/note_collection_pb"
 import {
   type Note,
   type NoteConstructor,
 } from "@gen/document/v1/entity/timeline/v1/note/note_nexus"
-import { Note as Note_pb } from "@gen/document/v1/entity/timeline/v1/note/note_pb"
+import { NoteSchema } from "@gen/document/v1/entity/timeline/v1/note/note_pb"
 import {
   type NoteRegion,
   type NoteRegionConstructor,
 } from "@gen/document/v1/entity/timeline/v1/note/note_region_nexus"
-import { NoteRegion as NoteRegion_pb } from "@gen/document/v1/entity/timeline/v1/note/note_region_pb"
+import { NoteRegionSchema } from "@gen/document/v1/entity/timeline/v1/note/note_region_pb"
 import {
   type NoteTrack,
   type NoteTrackConstructor,
 } from "@gen/document/v1/entity/timeline/v1/note/note_track_nexus"
-import { NoteTrack as NoteTrack_pb } from "@gen/document/v1/entity/timeline/v1/note/note_track_pb"
+import { NoteTrackSchema } from "@gen/document/v1/entity/timeline/v1/note/note_track_pb"
 import {
   type PatternRegion,
   type PatternRegionConstructor,
 } from "@gen/document/v1/entity/timeline/v1/pattern/pattern_region_nexus"
-import { PatternRegion as PatternRegion_pb } from "@gen/document/v1/entity/timeline/v1/pattern/pattern_region_pb"
+import { PatternRegionSchema } from "@gen/document/v1/entity/timeline/v1/pattern/pattern_region_pb"
 import {
   type PatternTrack,
   type PatternTrackConstructor,
 } from "@gen/document/v1/entity/timeline/v1/pattern/pattern_track_nexus"
-import { PatternTrack as PatternTrack_pb } from "@gen/document/v1/entity/timeline/v1/pattern/pattern_track_pb"
+import { PatternTrackSchema } from "@gen/document/v1/entity/timeline/v1/pattern/pattern_track_pb"
 import {
   type TinyGain,
   type TinyGainConstructor,
 } from "@gen/document/v1/entity/tiny_gain/v1/tiny_gain_nexus"
-import { TinyGain as TinyGain_pb } from "@gen/document/v1/entity/tiny_gain/v1/tiny_gain_pb"
+import { TinyGainSchema } from "@gen/document/v1/entity/tiny_gain/v1/tiny_gain_pb"
 import {
   type TinySampler,
   type TinySamplerConstructor,
@@ -425,9 +425,9 @@ import {
   type TinySamplerSampleLayerConstructor,
 } from "@gen/document/v1/entity/tiny_sampler/v1/tiny_sampler_nexus"
 import {
-  TinySampler as TinySampler_pb,
-  TinySamplerSample as TinySamplerSample_pb,
-  TinySamplerSampleLayer as TinySamplerSampleLayer_pb,
+  TinySamplerSampleLayerSchema,
+  TinySamplerSampleSchema,
+  TinySamplerSchema,
 } from "@gen/document/v1/entity/tiny_sampler/v1/tiny_sampler_pb"
 import {
   type Tonematrix,
@@ -436,8 +436,8 @@ import {
   type TonematrixPatternConstructor,
 } from "@gen/document/v1/entity/tonematrix/v1/tonematrix_nexus"
 import {
-  Tonematrix as Tonematrix_pb,
-  TonematrixPattern as TonematrixPattern_pb,
+  TonematrixPatternSchema,
+  TonematrixSchema,
 } from "@gen/document/v1/entity/tonematrix/v1/tonematrix_pb"
 import {
   type Waveshaper,
@@ -446,8 +446,8 @@ import {
   type WaveshaperConstructor,
 } from "@gen/document/v1/entity/waveshaper/v1/waveshaper_nexus"
 import {
-  Waveshaper as Waveshaper_pb,
-  WaveshaperAnchor as WaveshaperAnchor_pb,
+  WaveshaperAnchorSchema,
+  WaveshaperSchema,
 } from "@gen/document/v1/entity/waveshaper/v1/waveshaper_pb"
 
 // This file contains various type and map definitions. Check entity-utils.ts
@@ -805,97 +805,97 @@ export const entityUrlToTypeKey = {
     "waveshaperAnchor",
 } as const
 
-/** Entity type keys to their message classes */
+/** Entity type keys to their message schemas */
 export const entityMessageTypes = {
-  audioDevice: AudioDevice_pb,
-  audioMerger: AudioMerger_pb,
-  audioSplitter: AudioSplitter_pb,
-  autoFilter: AutoFilter_pb,
-  bandSplitter: BandSplitter_pb,
-  bassline: Bassline_pb,
-  basslinePattern: BasslinePattern_pb,
-  beatbox8: Beatbox8_pb,
-  beatbox8Pattern: Beatbox8Pattern_pb,
-  beatbox9: Beatbox9_pb,
-  beatbox9Pattern: Beatbox9Pattern_pb,
-  centroid: Centroid_pb,
-  centroidChannel: CentroidChannel_pb,
-  config: Config_pb,
-  crossfader: Crossfader_pb,
-  curve: Curve_pb,
-  desktopAudioCable: DesktopAudioCable_pb,
-  desktopNoteCable: DesktopNoteCable_pb,
-  exciter: Exciter_pb,
-  fmxDevice: FmxDevice_pb,
-  gakki: Gakki_pb,
-  genericVst3PluginBeta: GenericVst3PluginBeta_pb,
-  graphicalEQ: GraphicalEQ_pb,
-  gravity: Gravity_pb,
-  groove: Groove_pb,
-  heisenberg: Heisenberg_pb,
-  helmholtz: Helmholtz_pb,
-  kobolt: Kobolt_pb,
-  machiniste: Machiniste_pb,
-  machinistePattern: MachinistePattern_pb,
-  matrixArpeggiator: MatrixArpeggiator_pb,
-  matrixArpeggiatorPattern: MatrixArpeggiatorPattern_pb,
-  microTuningOctave: MicroTuningOctave_pb,
-  minimixer: Minimixer_pb,
-  mixerAux: MixerAux_pb,
-  mixerAuxRoute: MixerAuxRoute_pb,
-  mixerChannel: MixerChannel_pb,
-  mixerDelayAux: MixerDelayAux_pb,
-  mixerGroup: MixerGroup_pb,
-  mixerMaster: MixerMaster_pb,
-  mixerReverbAux: MixerReverbAux_pb,
-  mixerSideChainCable: MixerSideChainCable_pb,
-  mixerStripGrouping: MixerStripGrouping_pb,
-  noteSplitter: NoteSplitter_pb,
-  panorama: Panorama_pb,
-  pulsar: Pulsar_pb,
-  pulverisateur: Pulverisateur_pb,
-  quantum: Quantum_pb,
-  quasar: Quasar_pb,
-  rasselbock: Rasselbock_pb,
-  rasselbockPattern: RasselbockPattern_pb,
-  ringModulator: RingModulator_pb,
-  sample: Sample_pb,
-  space: Space_pb,
-  spitfireLabsVst3Plugin: SpitfireLabsVst3Plugin_pb,
-  stereoEnhancer: StereoEnhancer_pb,
-  stompboxChorus: StompboxChorus_pb,
-  stompboxCompressor: StompboxCompressor_pb,
-  stompboxCrusher: StompboxCrusher_pb,
-  stompboxDelay: StompboxDelay_pb,
-  stompboxFlanger: StompboxFlanger_pb,
-  stompboxGate: StompboxGate_pb,
-  stompboxParametricEqualizer: StompboxParametricEqualizer_pb,
-  stompboxPhaser: StompboxPhaser_pb,
-  stompboxPitchDelay: StompboxPitchDelay_pb,
-  stompboxReverb: StompboxReverb_pb,
-  stompboxSlope: StompboxSlope_pb,
-  stompboxStereoDetune: StompboxStereoDetune_pb,
-  stompboxTube: StompboxTube_pb,
-  audioRegion: AudioRegion_pb,
-  audioTrack: AudioTrack_pb,
-  automationCollection: AutomationCollection_pb,
-  automationEvent: AutomationEvent_pb,
-  automationRegion: AutomationRegion_pb,
-  automationTrack: AutomationTrack_pb,
-  tempoAutomationTrack: TempoAutomationTrack_pb,
-  note: Note_pb,
-  noteCollection: NoteCollection_pb,
-  noteRegion: NoteRegion_pb,
-  noteTrack: NoteTrack_pb,
-  patternRegion: PatternRegion_pb,
-  patternTrack: PatternTrack_pb,
-  tinyGain: TinyGain_pb,
-  tinySampler: TinySampler_pb,
-  tinySamplerSample: TinySamplerSample_pb,
-  tinySamplerSampleLayer: TinySamplerSampleLayer_pb,
-  tonematrix: Tonematrix_pb,
-  tonematrixPattern: TonematrixPattern_pb,
-  waveshaper: Waveshaper_pb,
-  waveshaperAnchor: WaveshaperAnchor_pb,
+  audioDevice: AudioDeviceSchema,
+  audioMerger: AudioMergerSchema,
+  audioSplitter: AudioSplitterSchema,
+  autoFilter: AutoFilterSchema,
+  bandSplitter: BandSplitterSchema,
+  bassline: BasslineSchema,
+  basslinePattern: BasslinePatternSchema,
+  beatbox8: Beatbox8Schema,
+  beatbox8Pattern: Beatbox8PatternSchema,
+  beatbox9: Beatbox9Schema,
+  beatbox9Pattern: Beatbox9PatternSchema,
+  centroid: CentroidSchema,
+  centroidChannel: CentroidChannelSchema,
+  config: ConfigSchema,
+  crossfader: CrossfaderSchema,
+  curve: CurveSchema,
+  desktopAudioCable: DesktopAudioCableSchema,
+  desktopNoteCable: DesktopNoteCableSchema,
+  exciter: ExciterSchema,
+  fmxDevice: FmxDeviceSchema,
+  gakki: GakkiSchema,
+  genericVst3PluginBeta: GenericVst3PluginBetaSchema,
+  graphicalEQ: GraphicalEQSchema,
+  gravity: GravitySchema,
+  groove: GrooveSchema,
+  heisenberg: HeisenbergSchema,
+  helmholtz: HelmholtzSchema,
+  kobolt: KoboltSchema,
+  machiniste: MachinisteSchema,
+  machinistePattern: MachinistePatternSchema,
+  matrixArpeggiator: MatrixArpeggiatorSchema,
+  matrixArpeggiatorPattern: MatrixArpeggiatorPatternSchema,
+  microTuningOctave: MicroTuningOctaveSchema,
+  minimixer: MinimixerSchema,
+  mixerAux: MixerAuxSchema,
+  mixerAuxRoute: MixerAuxRouteSchema,
+  mixerChannel: MixerChannelSchema,
+  mixerDelayAux: MixerDelayAuxSchema,
+  mixerGroup: MixerGroupSchema,
+  mixerMaster: MixerMasterSchema,
+  mixerReverbAux: MixerReverbAuxSchema,
+  mixerSideChainCable: MixerSideChainCableSchema,
+  mixerStripGrouping: MixerStripGroupingSchema,
+  noteSplitter: NoteSplitterSchema,
+  panorama: PanoramaSchema,
+  pulsar: PulsarSchema,
+  pulverisateur: PulverisateurSchema,
+  quantum: QuantumSchema,
+  quasar: QuasarSchema,
+  rasselbock: RasselbockSchema,
+  rasselbockPattern: RasselbockPatternSchema,
+  ringModulator: RingModulatorSchema,
+  sample: SampleSchema,
+  space: SpaceSchema,
+  spitfireLabsVst3Plugin: SpitfireLabsVst3PluginSchema,
+  stereoEnhancer: StereoEnhancerSchema,
+  stompboxChorus: StompboxChorusSchema,
+  stompboxCompressor: StompboxCompressorSchema,
+  stompboxCrusher: StompboxCrusherSchema,
+  stompboxDelay: StompboxDelaySchema,
+  stompboxFlanger: StompboxFlangerSchema,
+  stompboxGate: StompboxGateSchema,
+  stompboxParametricEqualizer: StompboxParametricEqualizerSchema,
+  stompboxPhaser: StompboxPhaserSchema,
+  stompboxPitchDelay: StompboxPitchDelaySchema,
+  stompboxReverb: StompboxReverbSchema,
+  stompboxSlope: StompboxSlopeSchema,
+  stompboxStereoDetune: StompboxStereoDetuneSchema,
+  stompboxTube: StompboxTubeSchema,
+  audioRegion: AudioRegionSchema,
+  audioTrack: AudioTrackSchema,
+  automationCollection: AutomationCollectionSchema,
+  automationEvent: AutomationEventSchema,
+  automationRegion: AutomationRegionSchema,
+  automationTrack: AutomationTrackSchema,
+  tempoAutomationTrack: TempoAutomationTrackSchema,
+  note: NoteSchema,
+  noteCollection: NoteCollectionSchema,
+  noteRegion: NoteRegionSchema,
+  noteTrack: NoteTrackSchema,
+  patternRegion: PatternRegionSchema,
+  patternTrack: PatternTrackSchema,
+  tinyGain: TinyGainSchema,
+  tinySampler: TinySamplerSchema,
+  tinySamplerSample: TinySamplerSampleSchema,
+  tinySamplerSampleLayer: TinySamplerSampleLayerSchema,
+  tonematrix: TonematrixSchema,
+  tonematrixPattern: TonematrixPatternSchema,
+  waveshaper: WaveshaperSchema,
+  waveshaperAnchor: WaveshaperAnchorSchema,
 }
 

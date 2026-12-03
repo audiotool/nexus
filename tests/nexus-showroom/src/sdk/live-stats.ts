@@ -17,7 +17,6 @@
 import type { SyncedDocument } from "@audiotool/nexus"
 import type { PrimitiveField } from "@audiotool/nexus/document"
 import type { Terminable } from "@audiotool/nexus/utils"
-import type { ProjectStats } from "./types"
 
 const DEVICE_TYPES = new Set([
   "tonematrix",
@@ -40,11 +39,23 @@ const TRACK_LABELS: Record<string, string> = {
   patternTrack: "Pattern Track",
 }
 
+/** A snapshot of the live entity counts. */
+export type LiveStatsSnapshot = {
+  mixerChannels: number
+  cables: number
+  notes: number
+  devices: number
+  regions: number
+  totalEntities: number
+  deviceNames: string[]
+  trackNames: string[]
+}
+
 export type LiveStats = {
   /** Get a snapshot of the current stats. */
-  snapshot(): ProjectStats
+  snapshot(): LiveStatsSnapshot
   /** Subscribe to changes; called once immediately with the current snapshot. */
-  subscribe(callback: (stats: ProjectStats) => void): () => void
+  subscribe(callback: (stats: LiveStatsSnapshot) => void): () => void
 }
 
 /**
@@ -63,9 +74,9 @@ export function createLiveStats(doc: SyncedDocument): LiveStats {
   const deviceNamesById = new Map<string, string>()
   const trackNamesById = new Map<string, string>()
 
-  const subscribers = new Set<(stats: ProjectStats) => void>()
+  const subscribers = new Set<(stats: LiveStatsSnapshot) => void>()
 
-  const snapshot = (): ProjectStats => ({
+  const snapshot = (): LiveStatsSnapshot => ({
     mixerChannels,
     cables,
     notes,

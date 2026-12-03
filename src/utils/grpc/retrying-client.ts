@@ -1,8 +1,8 @@
-import {
-  MethodKind,
-  type MethodInfoUnary,
-  type PartialMessage,
-  type ServiceType,
+import type {
+  DescMethodUnary,
+  DescService,
+  MessageInitShape,
+  MessageShape,
 } from "@bufbuild/protobuf"
 import {
   Code,
@@ -13,7 +13,6 @@ import {
 } from "@connectrpc/connect"
 import { sleep } from "@utils/lang"
 import type { ValueNotifier } from "@utils/observable-notifier-value"
-import type { AnyMessage } from "node_modules/@bufbuild/protobuf/dist/cjs"
 import {
   packKeepaliveOptions,
   type KeepaliveTransport,
@@ -43,12 +42,15 @@ export type RetryOptions = CallOptions & {
  *   the underlying network call will be retried, and the calling promise will block until the call succeeds or a different error is thrown.
  * * Unary calls allow passing in a boolean {@link ValueNotifier} that will be turned to false while a failure occurs that causes the call to retry, and true once the call succeeds again.
  */
-export type RetryingClient<T extends ServiceType> = {
-  [P in keyof T["methods"]]: T["methods"][P] extends MethodInfoUnary<
+export type RetryingClient<T extends DescService> = {
+  [P in keyof T["method"]]: T["method"][P] extends DescMethodUnary<
     infer I,
     infer O
   >
-    ? (request: PartialMessage<I>, options?: RetryOptions) => Promise<O | Error>
+    ? (
+        request: MessageInitShape<I>,
+        options?: RetryOptions,
+      ) => Promise<MessageShape<O> | Error>
     : Client<T>[P]
 }
 
@@ -97,7 +99,7 @@ export type RetryingPromiseClientOptions = {
   logIfRetrying?: boolean
 }
 
-export const createRetryingPromiseClient = <S extends ServiceType>(
+export const createRetryingPromiseClient = <S extends DescService>(
   service: S,
   transport: KeepaliveTransport,
   options?: RetryingPromiseClientOptions,
@@ -125,9 +127,10 @@ export const createRetryingPromiseClient = <S extends ServiceType>(
   const retryingClient = {} as Record<string, unknown>
 
   // go through each method in the service, and if it's a unary method, we wrap it in a retrying function.
-  Object.entries(service.methods).forEach(([methodName, method]) => {
+  service.methods.forEach((method) => {
+    const methodName = method.localName
     // if it's not unary, just keep as is.
-    if (method.kind !== MethodKind.Unary) {
+    if (method.methodKind !== "unary") {
       retryingClient[methodName] = promiseClient[methodName]
       return
     }
@@ -143,10 +146,7 @@ export const createRetryingPromiseClient = <S extends ServiceType>(
 
       while (true) {
         try {
-          const value = await promiseMethod(
-            request as AsyncIterable<AnyMessage>,
-            options,
-          )
+          const value = await promiseMethod(request as never, options)
           options?.callIsOk?.setValue(true)
           return value
         } catch (error) {

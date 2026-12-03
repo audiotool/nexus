@@ -1,16 +1,17 @@
-import type {
-  AnyMessage,
-  FieldInfo,
-  MessageType,
-  PartialMessage,
+import {
+  create,
+  type DescField,
+  type DescMessage,
+  type Message,
+  type MessageInitShape,
 } from "@bufbuild/protobuf"
 import type {
   EntityConstructorType,
   EntityMessage,
   EntityTypeKey,
 } from "@document/entity-utils"
-import { Empty } from "@gen/document/v1/empty_pb"
-import { Pointer } from "@gen/document/v1/pointer_pb"
+import { EmptySchema } from "@gen/document/v1/empty_pb"
+import { PointerSchema } from "@gen/document/v1/pointer_pb"
 import { entityMessageTypes } from "@gen/document/v1/utils/types"
 
 import { assert, throw_ } from "@utils/lang"
@@ -18,6 +19,7 @@ import { _getSchemaLocatorDetails } from "../schema/get-schema-details-from-loca
 import type { _SchemaLocator } from "../schema/schema-locator"
 import { entityDefaultsMap } from "./defaults"
 import type { Defaults } from "./defaults/default-type"
+import { fieldMessage, isRepeatedField } from "@document/schema/desc-field"
 
 /** Generates a proto-message for an entity filled with the default values defined in
  * `entityDefaultsMap`, the `id` field assigned a new uuid, and all submessages initialized.
@@ -44,25 +46,26 @@ export const createDefaultEntityMessage = <T extends EntityTypeKey>(
  */
 const createDefaultMessage = (
   schemaPath: _SchemaLocator,
-  type: MessageType<AnyMessage>,
+  schema: DescMessage,
   defaults: Defaults<EntityConstructorType>,
-): AnyMessage =>
-  new type(
+): Message =>
+  create(
+    schema,
     Object.fromEntries(
-      type.fields.list().map((field) => {
-        if (field.name === "id" && field.no === 1) {
+      schema.fields.map((field) => {
+        if (field.name === "id" && field.number === 1) {
           return ["id", crypto.randomUUID()]
         }
         return [
           field.localName,
           getDefaultFieldValue(
-            `${schemaPath}:${field.no}` as _SchemaLocator,
+            `${schemaPath}:${field.number}` as _SchemaLocator,
             field,
             defaults,
           ),
         ]
       }),
-    ) as PartialMessage<AnyMessage>,
+    ) as MessageInitShape<DescMessage>,
   )
 
 /** Returns the default value of a field as specified by the defaults map.
@@ -71,39 +74,40 @@ const createDefaultMessage = (
  */
 const getDefaultFieldValue = (
   path: _SchemaLocator,
-  field: FieldInfo,
+  field: DescField,
   defaults: Defaults<EntityConstructorType>,
 ): unknown => {
   const details = _getSchemaLocatorDetails(path)
+  const message = fieldMessage(field)
 
   switch (details.type) {
     case "object": {
-      assert(field.kind === "message", "field is not a message")
+      assert(message !== undefined, "field is not a message")
       // the defaults object never contains values for `empty`
       // fields (since they don't contain value), so we can stop here
-      if (field.T === Empty) {
+      if (message === EmptySchema) {
         return {}
       }
-      if (field.T === Pointer) {
-        return new Pointer()
+      if (message === PointerSchema) {
+        return create(PointerSchema)
       }
-      // When handling array element defaults (field.repeated is true),
+      // When handling array element defaults (the field is repeated),
       // `defaults` is already the element's defaults object.
       // For regular nested objects, we need to access defaults[field.localName].
-      const nestedDefaults = field.repeated
+      const nestedDefaults = isRepeatedField(field)
         ? defaults
         : defaults?.[field.localName as keyof typeof defaults]
       return createDefaultMessage(
         path,
-        field.T,
+        message,
         nestedDefaults ??
           throw_(`No default value for field ${field.localName}`),
       )
     }
     case "array": {
-      assert(field.repeated, "field is not repeated")
+      assert(isRepeatedField(field), "field is not repeated")
       return new Array(details.length).fill(undefined).map((_, i) => {
-        if (field.kind === "message" && field.T === Empty) {
+        if (message === EmptySchema) {
           return {}
         }
         return getDefaultFieldValue(
@@ -115,8 +119,8 @@ const getDefaultFieldValue = (
       })
     }
     case "primitive": {
-      if (field.kind === "message" && field.T === Pointer) {
-        return new Pointer()
+      if (message === PointerSchema) {
+        return create(PointerSchema)
       }
       if (typeof defaults !== "object") {
         return defaults

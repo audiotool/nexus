@@ -1,5 +1,5 @@
 import { packEntity, type EntityMessage } from "@document/entity-utils"
-import { Preset } from "@gen/document/v1/preset/v1/preset_pb"
+import { type Preset, PresetSchema } from "@gen/document/v1/preset/v1/preset_pb"
 import { throw_ } from "@utils/lang"
 import type { NexusEntity } from "../entity"
 import type { EntityQuery } from "../query/entity"
@@ -9,6 +9,7 @@ import {
   PRESET_TARGET_RELATIVE_TYPES,
   type DevicePresetEntityType,
 } from "./prepare-preset"
+import { create } from "@bufbuild/protobuf"
 
 export const createDevicePreset = (
   entity: NexusEntity<DevicePresetEntityType>,
@@ -38,7 +39,7 @@ export const createDevicePreset = (
   // update all entity ids
   updateUuids([target, ...relatives])
 
-  return new Preset({
+  return create(PresetSchema, {
     relatives: relatives.map((relative) => packEntity(relative)),
     target: packEntity(target),
   })

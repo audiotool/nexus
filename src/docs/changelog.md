@@ -7,6 +7,51 @@ title: 📜 Changelog
 
 To get more background on the changes we make, join our [Discord](https://audiotool.com/discord).
 
+## 0.0.21
+
+**The SDK now uses [protobuf-es v2](https://protobufes.com/) and [Connect v2](https://connectrpc.com/docs/web/getting-started), which only affects you if you use the raw API directly.** That means the proto messages of the `api` module, for example as arguments or results of `client.projects`, `client.samples` or the other API clients. Entities and the document API (`t.create`, `t.update`, queries, ...) don't change.
+
+`client.audioGraph` was removed, together with its types in the `api` module, because it was removed from the Audiotool API. To draw the waveform of a sample, use `getWaveformUrl` of {@link api.SampleMeta}.
+
+<details>
+<summary>Breaking protobuf-es changes</summary>
+
+These only affect you if you use the raw API. See the [protobuf-es migration guide](https://protobufes.com/reference/migrating-from-v1/#update-your-code) and the [Connect migration guide](https://github.com/connectrpc/connect-es/blob/main/MIGRATING.md) for all details.
+
+- **Messages are plain objects.** Messages like `Project` or `Sample` are now types, not classes. They no longer have methods like `toBinary()`, `toJson()`, `clone()` or `equals()`. Use the functions from `@bufbuild/protobuf` together with the message schema, which is exported next to each message as `<Message>Schema`:
+
+  ```ts
+  import { create, toBinary, fromBinary, isMessage } from "@bufbuild/protobuf"
+  import { ProjectSchema } from "@audiotool/nexus/api"
+
+  // was: const project = new Project({ displayName: "My project" })
+  const project = create(ProjectSchema, { displayName: "My project" })
+
+  // was: const bytes = project.toBinary()
+  const bytes = toBinary(ProjectSchema, project)
+
+  // was: const copy = Project.fromBinary(bytes)
+  const copy = fromBinary(ProjectSchema, bytes)
+
+  // was: copy instanceof Project
+  isMessage(copy, ProjectSchema)
+  ```
+
+  Request arguments still accept plain objects, so calls like `client.projects.getProject({ name })` don't change.
+- **Services are descriptors.** Services like `ProjectService` are still exported under the same names, but they are now Connect v2 service descriptors. If you build your own client from them, use `createClient` from `@connectrpc/connect` v2.
+- **{@link api.RetryingClient}** now uses the protobuf-es v2 types: requests are `MessageInitShape<typeof XSchema>`, responses are the plain message types.
+- **Well-known types** moved to `@bufbuild/protobuf/wkt`. For example, use `timestampDate(timestamp)` instead of `timestamp.toDate()`, and `anyPack(schema, message)` / `anyUnpack(any, schema)` instead of `Any.pack(message)` / `any.unpackTo(...)`.
+- **Enum reflection:** `proto3.getEnumType(Enum)` is gone. Use the enum schema instead, e.g. `PluginTypeSchema.value[PluginType.FMX].name`.
+- **Custom transports:** if you pass your own `transport` to `createAudiotoolClient`, it must return a Connect v2 transport. `opts.typeRegistry` is now a protobuf-es v2 `Registry`; pass it to the transport as `jsonOptions: { registry: opts.typeRegistry }`.
+- **Dependencies:** the SDK now depends on `@bufbuild/protobuf` v2 and `@connectrpc/connect`, `@connectrpc/connect-web` and `@connectrpc/connect-node` v2. If your app imports these packages itself, update them too.
+
+</details>
+
+### Bug fixes
+
+- **Duplicate transaction after a re-home:** if the transaction sender and receiver lost the document server at the same time, the SDK could re-home twice and send an already confirmed transaction to the new server again. It now re-homes once.
+- **Node process didn't exit after a sample upload:** after `client.samples.upload` finished, the SDK kept the stream that waits for processed samples open, so Node scripts never exited. It now closes the stream once no upload is waiting.
+
 ## 0.0.20
 
 ### New entities
@@ -98,7 +143,7 @@ New sample API, helper methods to:
 Check {@link api.SamplesAPI} and {@link document.TransactionBuilder.insertSample} for more infos.
 If you're working with samples, we think it's much easer to use - give it a look!
 
-## 0.0.15:
+## 0.0.15
 
 - **Updated Consolidation Logic** - for a more robust experience modifying projects alongside other participants
 - **Updated defaults** - newly created entities now match the DAW
@@ -250,9 +295,9 @@ Migrate my code from @audiotool/nexus 0.0.12 to 0.0.14. Apply these changes:
 
 Change README file shown on npm.
 
-## v0.0.7
+## 0.0.7
 
-## Internal Changes
+### Internal Changes
 
 - improved load time of package drastically by fetching wasm from CDN when running the package in the browser
 - added tests for bun, node.js, and browser, preparing for CI tests
@@ -264,11 +309,11 @@ Change README file shown on npm.
 - rename "API Wrappers" to "API", rewrote, absorbed "Presets"
 - improved docs of various typescript elements
 
-## API
+### API
 
 A few exports were moved around, otherwise no change.
 
-## v0.0.6
+## 0.0.6
 
 We're now on npm! 🥳
 
@@ -278,7 +323,7 @@ Install the package with:
 npm install @audiotool/nexus
 ```
 
-## API
+### API
 
 - refactored and simplified authentication. [Managing User Login](./login.md)
 - updated the API bindings to the newest version, some change slipped through the last time
@@ -287,7 +332,7 @@ npm install @audiotool/nexus
 
 - updated [Getting Started](./getting-started.md), [Managing User Login](./login.md), and the quick start example in the [index](./README.md)
 
-## v0.0.5
+## 0.0.5
 
 This is a big update with lots of changes! Existing apps will sadly break, but we hope these updates will make writing nexus apps
 more fun and easy to use!
@@ -339,7 +384,7 @@ Other important changes:
 
 </details>
 
-## v0.0.4
+## 0.0.4
 
 ### API
 
@@ -374,7 +419,7 @@ Other important changes:
 
 - fix a bug in the validator that would cause the removal of certain entities to result in a transaction errors when it shouldn't have
 
-## v0.0.3
+## 0.0.3
 
 ### API
 
@@ -384,7 +429,7 @@ Other important changes:
 
 - add links to `EntityQuery` to `Queries and Navigation` docs, links to `TransactionBuilder` to `Transaction Management` docs
 
-## v0.0.2
+## 0.0.2
 
 ### API
 
@@ -398,6 +443,6 @@ Other important changes:
 - generate documentation on the target type of each entity (e.g. {@link entities.Heisenberg} "is" DesktopPlaceable, NoteTrackPlayer), which was missing. Added distinction between entity & objects.
 - typos, wording, consistency
 
-## v0.0.1
+## 0.0.1
 
 First release!

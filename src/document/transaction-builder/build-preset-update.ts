@@ -1,7 +1,7 @@
 import type { Modification } from "@gen/document/v1/document_service_pb"
 
 import type { EntityMessage } from "@document/entity-utils"
-import { Pointer } from "@gen/document/v1/pointer_pb"
+import { PointerSchema } from "@gen/document/v1/pointer_pb"
 import { assert } from "@utils/lang"
 import { protoDownCast } from "@utils/proto-down-cast"
 import { buildModificationForFieldUpdate } from "."
@@ -15,6 +15,7 @@ import {
 } from "../fields"
 import { NexusLocation } from "../location"
 import { NexusObject } from "../object"
+import { isMessage } from "@bufbuild/protobuf"
 
 /** Fields that are part of a device's workspace/UI state rather than its sound
  * and are preserved when a preset is applied to an existing device. */
@@ -128,7 +129,7 @@ const buildUpdateForPrimitiveField = (
   // if field is a NexusLocation, we first have to convert the NexusLocation
   if (field.value instanceof NexusLocation) {
     assert(
-      msgValue instanceof Pointer,
+      isMessage(msgValue, PointerSchema),
       `tried updating a field that's not a pointer field with a NexusLocation`,
     )
     if (field.value.equalsPointer(msgValue)) {

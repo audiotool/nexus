@@ -1,5 +1,7 @@
-import type { DocumentService } from "@gen/document/v1/document_service_connect"
-import type { Transaction } from "@gen/document/v1/document_service_pb"
+import type {
+  DocumentService,
+  Transaction,
+} from "@gen/document/v1/document_service_pb"
 import { combinedValueNotifiersWithAnd } from "@utils/combine-notifiers"
 import type { RehomableRetryingClient } from "@utils/grpc/rehomable-retrying-client"
 import {

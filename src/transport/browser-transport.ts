@@ -45,7 +45,7 @@ export const createBrowserTransportFactory = (): TransportFactory => ({
         })
       },
       jsonOptions: {
-        typeRegistry: opts.typeRegistry,
+        registry: opts.typeRegistry,
       },
     }) as KeepaliveTransport
   },

@@ -1,6 +1,10 @@
+import { create } from "@bufbuild/protobuf"
 import { Code, ConnectError } from "@connectrpc/connect"
-import type { DocumentService } from "@gen/document/v1/document_service_connect"
-import { Transaction } from "@gen/document/v1/document_service_pb"
+import {
+  type DocumentService,
+  type Transaction,
+  TransactionSchema,
+} from "@gen/document/v1/document_service_pb"
 import type { RehomableRetryingClient } from "@utils/grpc/rehomable-retrying-client"
 import { calculateExponentialBackoff } from "@utils/grpc/retrying-client"
 import { sleep } from "@utils/lang"
@@ -132,7 +136,7 @@ export const createTransactionReceiver = (
               // continue from here when reconnecting, instead of loading the whole document again
               commitIndex = value.message.value.serverCommitIndex
               firstTransactionReceived = true
-              yield new Transaction({ id: crypto.randomUUID() })
+              yield create(TransactionSchema, { id: crypto.randomUUID() })
               continue
             }
             continue
@@ -165,8 +169,12 @@ export const createTransactionReceiver = (
         // and keeps the current backend if it's still assigned.
         // In all cases we ask for the currently assigned backend, then attach again with the same
         // commit index. If the new backend can't serve that commit index, it returns OutOfRange.
+        // A stream that `reconnect` already kicked, e.g. because a re-home just completed,
+        // belongs to the previous backend, so its error says nothing about the current one.
+        const reconnected = receiveAbortController.signal.aborted
         const shouldRehome =
-          e.code === Code.FailedPrecondition || e.code === Code.Unknown
+          !reconnected &&
+          (e.code === Code.FailedPrecondition || e.code === Code.Unknown)
         if (shouldRehome) {
           connectionOk.setValue(false)
           const rehomeErr = await documentService.rehome()
@@ -184,6 +192,7 @@ export const createTransactionReceiver = (
 
         if (
           shouldRehome ||
+          reconnected ||
           e.code === Code.Canceled || // thrown if abort controller is aborted
           e.code === Code.Aborted ||
           e.code === Code.Unavailable

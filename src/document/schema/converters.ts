@@ -1,22 +1,20 @@
-import type { AnyMessage, FieldInfo, MessageType } from "@bufbuild/protobuf"
+import { create, type DescField, type DescMessage } from "@bufbuild/protobuf"
 import type { EntityTypeKey } from "@document/entity-utils"
-import { Pointer } from "@gen/document/v1/pointer_pb"
+import { PointerSchema, type Pointer } from "@gen/document/v1/pointer_pb"
 import type { SchemaPath } from "@gen/document/v1/utils/path"
 import { entityMessageTypes } from "@gen/document/v1/utils/types"
 import { assert, throw_ } from "@utils/lang"
 
+import { fieldMessage, isRepeatedField } from "./desc-field"
 import { _getSchemaLocatorDetails } from "./get-schema-details-from-locator"
 import type { SchemaLocation } from "./schema-location"
 import type { _SchemaLocator } from "./schema-locator"
 
 /** Converts a {@link SchemaPath} to a {@link SchemaLocation} */
 export const schemaPathToSchemaLocation = (p: SchemaPath): SchemaLocation => {
-  // given message & field name, returns the FieldInfo with that name or throws
-  const findField = (
-    message: MessageType<AnyMessage>,
-    name: string,
-  ): FieldInfo =>
-    message.fields.list().find((field) => field.localName === name) ??
+  // given message & field name, returns the field with that name or throws
+  const findField = (message: DescMessage, name: string): DescField =>
+    message.fields.find((field) => field.localName === name) ??
     throw_(`can't find field "${name}"`)
 
   const result: number[] = []
@@ -35,7 +33,7 @@ export const schemaPathToSchemaLocation = (p: SchemaPath): SchemaLocation => {
   const message = entityMessageTypes[first as EntityTypeKey]
 
   let cursor = findField(message, second)
-  result.push(cursor.no)
+  result.push(cursor.number)
   for (const element of elements) {
     // first check if we have a number
     const num = (/\[(\d+)\]/.exec(element) ?? [])[1]
@@ -44,15 +42,15 @@ export const schemaPathToSchemaLocation = (p: SchemaPath): SchemaLocation => {
       continue
     }
     // if we can't index into the current message using element, something's wrong
-    if (!(cursor.kind === "message")) {
-      throw new Error(
-        `expected message field. have ${cursor.kind}, for element "${element}", for path "${p}"`,
+    const cursorMessage: DescMessage =
+      fieldMessage(cursor) ??
+      throw_(
+        `expected message field. have ${cursor.fieldKind}, for element "${element}", for path "${p}"`,
       )
-    }
 
     // if not, fetch the name, and continue
-    cursor = findField(cursor.T, element)
-    result.push(cursor.no)
+    cursor = findField(cursorMessage, element)
+    result.push(cursor.number)
   }
 
   return {
@@ -73,7 +71,7 @@ export const schemaLocationToSchemaPath = (
     `can't find field '${wanted}' at index ${index} of path [${fieldIndex.join(
       ", ",
     )}] for entity type '${entityType}'`
-  const message = entityMessageTypes[entityType]
+  const message: DescMessage | undefined = entityMessageTypes[entityType]
   if (message === undefined) {
     throw new Error(`unknown entity type: ${entityType}`)
   }
@@ -82,28 +80,26 @@ export const schemaLocationToSchemaPath = (
     return result as SchemaPath
   }
 
-  let cursor = message.fields.find(first)
-  result += "/" + (cursor?.localName ?? throw_(new Error(errorMsg(first, 1))))
-  if (cursor === undefined) {
-    throw new Error(errorMsg(first, 1))
-  }
+  let cursor: DescField =
+    message.fields.find((field) => field.number === first) ??
+    throw_(new Error(errorMsg(first, 1)))
+  result += "/" + cursor.localName
 
   // If we have an array, we don't have to "advance" the cursor.
   // We use this flag to check if we already added the array indices.
   let arrayProcessed = false
   for (const [i, fieldno] of rest.entries()) {
-    if (cursor.repeated && !arrayProcessed) {
+    if (isRepeatedField(cursor) && !arrayProcessed) {
       result += `/[${fieldno}]`
       arrayProcessed = true
       continue
     }
 
-    if (cursor.kind !== "message") {
-      throw new Error(errorMsg(fieldno, i + 1))
-    }
+    const cursorMessage: DescMessage =
+      fieldMessage(cursor) ?? throw_(new Error(errorMsg(fieldno, i + 1)))
 
     cursor =
-      cursor.T.fields.find(fieldno) ??
+      cursorMessage.fields.find((field) => field.number === fieldno) ??
       throw_(new Error(errorMsg(fieldno, i + 1)))
     result += `/${cursor.localName}`
     arrayProcessed = false
@@ -117,7 +113,7 @@ export const createPointerFromNexusPath = (
   entityId: string,
   path: SchemaPath,
 ): Pointer =>
-  new Pointer({
+  create(PointerSchema, {
     entityId,
     fieldIndex: schemaPathToSchemaLocation(path).fieldIndex as number[],
   })

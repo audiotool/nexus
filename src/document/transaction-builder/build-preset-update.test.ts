@@ -1,6 +1,6 @@
 import type { SafeTransactionBuilder } from "@document/transaction-builder"
 
-import { Pointer } from "@gen/document/v1/pointer_pb"
+import { PointerSchema } from "@gen/document/v1/pointer_pb"
 import { throw_ } from "@utils/lang"
 import { beforeEach, describe, expect, it } from "vitest"
 import { NexusLocation } from "../location"
@@ -8,6 +8,7 @@ import { buildUpdateModification } from "./build-modifications"
 import { buildPresetUpdateModifications } from "./build-preset-update"
 import { onlyTransactionBuilder } from "./builder-test-utils"
 import { createDefaultEntityMessage } from "./create-default-entity"
+import { create } from "@bufbuild/protobuf"
 
 type TestContext = {
   t: SafeTransactionBuilder
@@ -146,7 +147,7 @@ describe("buildPresetUpdateModifications", () => {
 
         const updateWith = createDefaultEntityMessage("heisenberg")
         // we update a pointer message, but we don't expect it to be updated
-        updateWith.microTuning = new Pointer({
+        updateWith.microTuning = create(PointerSchema, {
           entityId: "hello",
           fieldIndex: [1, 2, 3, 4],
         })
@@ -163,7 +164,10 @@ describe("buildPresetUpdateModifications", () => {
               "/heisenberg/microTuning",
             ),
             "pointer",
-            new Pointer({ entityId: "hello", fieldIndex: [1, 2, 3, 4] }),
+            create(PointerSchema, {
+              entityId: "hello",
+              fieldIndex: [1, 2, 3, 4],
+            }),
           ),
         ])
       })

@@ -1,11 +1,12 @@
+import { create } from "@bufbuild/protobuf"
 import { Code, ConnectError } from "@connectrpc/connect"
 import type { RehomableRetryingClient } from "@utils/grpc/rehomable-retrying-client"
 import type { RetryingClient } from "@utils/grpc/retrying-client"
-import type { DocumentService } from "@gen/document/v1/document_service_connect"
 import {
-  AttachResponse,
-  Noop,
-  Transaction,
+  AttachResponseSchema,
+  type DocumentService,
+  NoopSchema,
+  TransactionSchema,
 } from "@gen/document/v1/document_service_pb"
 import { throw_ } from "@utils/lang"
 import { beforeEach, describe, expect, it, vi } from "vitest"
@@ -28,17 +29,17 @@ const createDocumentService = (
 
 /** Creates an AttachResponse with a transaction */
 const createAttachResponse = (id: string, commitIndex: bigint) =>
-  new AttachResponse({
+  create(AttachResponseSchema, {
     message: {
       case: "transaction",
-      value: new Transaction({ id, commitIndex }),
+      value: create(TransactionSchema, { id, commitIndex }),
     },
   })
 
 /** Creates an AttachResponse with a noop */
 const createNoopResponse = () =>
-  new AttachResponse({
-    message: { case: "noop", value: new Noop() },
+  create(AttachResponseSchema, {
+    message: { case: "noop", value: create(NoopSchema) },
   })
 
 /** Creates an async iterable from an array of items, useful when mocking streaming grpc
@@ -196,7 +197,7 @@ describe("transaction-receiver", () => {
       // todo: maybe better just ignore?
       const documentService = createDocumentService(() =>
         asyncIterateElements([
-          new AttachResponse({ message: { case: undefined } }),
+          create(AttachResponseSchema, { message: { case: undefined } }),
         ]),
       )
 
@@ -530,10 +531,10 @@ describe("transaction-receiver", () => {
         if (callCount === 1) {
           return asyncIterateElementsThenThrow(
             [
-              new AttachResponse({
+              create(AttachResponseSchema, {
                 message: {
                   case: "noop",
-                  value: new Noop({ serverCommitIndex: 7n }),
+                  value: create(NoopSchema, { serverCommitIndex: 7n }),
                 },
               }),
             ],

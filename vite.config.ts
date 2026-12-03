@@ -49,7 +49,7 @@ export default defineConfig({
     },
     rollupOptions: {
       external: [
-        "@bufbuild/protobuf",
+        /^@bufbuild\/protobuf(\/.*)?$/,
         "@connectrpc/connect",
         "@connectrpc/connect-web",
         "@connectrpc/connect-node",

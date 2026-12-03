@@ -26,6 +26,8 @@ import { type Empty } from "@gen/document/v1/empty_nexus"
  *  read the `state` field, it has to be passed in manually (this is
  *  automatically managed in the DAW)
  *
+ *  Deprecated: Compatible version of LABs isn't available anymore, use Generic VTS3 plugin instead
+ *
  *
  * @category Utility Entities*/
 export type SpitfireLabsVst3Plugin = {

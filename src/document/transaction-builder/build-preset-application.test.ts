@@ -1,5 +1,6 @@
+import { create } from "@bufbuild/protobuf"
 import { packedEntity } from "@document/entity-utils"
-import { Preset } from "@gen/document/v1/preset/v1/preset_pb"
+import { PresetSchema } from "@gen/document/v1/preset/v1/preset_pb"
 import { throw_ } from "@utils/lang"
 import { describe, expect, it } from "vitest"
 import { NexusDocument } from "../document"
@@ -248,7 +249,7 @@ const createBb9Preset = (): PreparedPreset => {
   }
 
   return {
-    preset: new Preset({
+    preset: create(PresetSchema, {
       target: packedEntity("beatbox9", bb9),
       relatives: [packedEntity("beatbox9Pattern", bb9Pattern)],
     }),
@@ -332,7 +333,7 @@ const createTinySamplerPreset = (): PreparedPreset => {
   }
 
   return {
-    preset: new Preset({
+    preset: create(PresetSchema, {
       target: packedEntity("tinySampler", tinySampler),
       relatives: [
         packedEntity("sample", sample),

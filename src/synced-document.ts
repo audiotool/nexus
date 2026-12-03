@@ -16,8 +16,8 @@ import {
   SafeTransactionBuilder,
   TransactionBuilder,
 } from "@document/transaction-builder"
-import { DocumentService } from "@gen/document/v1/document_service_connect"
-import type { ProjectService } from "@gen/project/v1/project_service_connect"
+import { DocumentService } from "@gen/document/v1/document_service_pb"
+import type { ProjectService } from "@gen/project/v1/project_service_pb"
 import { createRehomableRetryingClient } from "@utils/grpc/rehomable-retrying-client"
 import type { RetryingClient } from "@utils/grpc/retrying-client"
 import { ValueNotifier } from "@utils/observable-notifier-value"

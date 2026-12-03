@@ -1,14 +1,14 @@
 version: v2
 clean: false
 plugins:
-  # Typescript - protobuf messages
-  - remote: buf.build/bufbuild/es:v1.10.0
+  # TypeScript - protobuf messages and service descriptors (used by Connect).
+  # Resolved from node_modules/.bin so the plugin version always matches the
+  # @bufbuild/protobuf runtime pinned in package-lock.json.
+  - local: protoc-gen-es
     opt: target=ts
-    out: ./src/gen/
-
-  # Typescript - gRPC
-  - remote: buf.build/bufbuild/connect-es:v0.11.0
-    opt: target=ts
+    # v2 embeds full file descriptors, so every imported file must be generated
+    # too (e.g. google/api annotations). Well-known types come from @bufbuild/protobuf/wkt.
+    include_imports: true
     out: ./src/gen/
 
 inputs:

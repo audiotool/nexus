@@ -116,32 +116,3 @@ function createStat(label: string): StatHandle {
 
   return { element, update }
 }
-
-function renderEntityTags(container: HTMLElement, deviceNames: string[]) {
-  const desired = deviceNames.slice(0, 25)
-  const existing = Array.from(container.children) as HTMLElement[]
-
-  for (let i = 0; i < desired.length; i++) {
-    const name = desired[i]
-    let tag = existing[i]
-    if (!tag) {
-      tag = el("span", { className: "entity-tag enter" }, [name])
-      container.appendChild(tag)
-      requestAnimationFrame(() => tag.classList.remove("enter"))
-    } else if (tag.textContent !== name) {
-      tag.textContent = name
-      pulseTag(tag)
-    }
-  }
-
-  for (let i = desired.length; i < existing.length; i++) {
-    existing[i].remove()
-  }
-}
-
-function pulseTag(tag: HTMLElement) {
-  tag.classList.remove("pulse")
-  // Force reflow so the animation re-triggers on rapid renames.
-  void tag.offsetWidth
-  tag.classList.add("pulse")
-}

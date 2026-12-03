@@ -4,8 +4,8 @@
  */
 
 import type { SyncedDocument } from "@audiotool/nexus"
-import type { EntityTypeKey } from "../../../../dist/document/entity-utils"
-import { ValueNotifier } from "../../../../dist/utils"
+import type { EntityTypeKey } from "@audiotool/nexus/document"
+import { ValueNotifier } from "@audiotool/nexus/utils"
 import type { ProjectStats } from "./types"
 
 /** Collect statistics about the current project */

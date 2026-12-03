@@ -2,11 +2,15 @@ import {
   entityMessageToTypeKey,
   mustUnpackEntity,
 } from "@document/entity-utils"
-import { TinySamplerSampleLayer } from "@gen/document/v1/entity/tiny_sampler/v1/tiny_sampler_pb"
+import {
+  type TinySamplerSampleLayer,
+  TinySamplerSampleLayerSchema,
+} from "@gen/document/v1/entity/tiny_sampler/v1/tiny_sampler_pb"
 import { beforeEach, describe, expect, it } from "vitest"
 import type { TransactionBuilder } from "."
 import { onlyTransactionBuilder } from "./builder-test-utils"
 import { updatePresetPointers } from "./update-preset-pointers"
+import { isMessage } from "@bufbuild/protobuf"
 
 type TestContext = {
   builder: TransactionBuilder
@@ -155,7 +159,7 @@ describe("createDevicePreset", () => {
     const relativeIds = unpackedRelatives.map((relative) => relative.id)
     const layer = unpackedRelatives.find(
       (relative): relative is TinySamplerSampleLayer =>
-        relative instanceof TinySamplerSampleLayer,
+        isMessage(relative, TinySamplerSampleLayerSchema),
     )
 
     expect(preset.relatives).toHaveLength(4)

@@ -1,6 +1,9 @@
+import { create } from "@bufbuild/protobuf"
 import { createRouterTransport } from "@connectrpc/connect"
-import { DocumentService } from "@gen/document/v1/document_service_connect"
-import { GetClientStatsResponse } from "@gen/document/v1/document_service_pb"
+import {
+  DocumentService,
+  GetClientStatsResponseSchema,
+} from "@gen/document/v1/document_service_pb"
 import {
   afterEach,
   beforeEach,
@@ -36,7 +39,7 @@ const createTransport = vi.fn((baseUrl: string): Promise<KeepaliveTransport> =>
     createRouterTransport(({ service }) => {
       service(DocumentService, {
         getClientStats: () =>
-          new GetClientStatsResponse({
+          create(GetClientStatsResponseSchema, {
             clientInfo: [{ client: { clientId: baseUrl } }],
           }),
       })
@@ -360,9 +363,9 @@ describe("createRehomableRetryingClient", () => {
       // forwarding loop from silently shadowing the wrapper's own API.
       const collidingService = {
         ...DocumentService,
-        methods: {
-          ...DocumentService.methods,
-          rehome: DocumentService.methods.getClientStats,
+        method: {
+          ...DocumentService.method,
+          rehome: DocumentService.method.getClientStats,
         },
       } as unknown as typeof DocumentService
 

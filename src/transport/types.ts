@@ -1,3 +1,4 @@
+import type { Registry } from "@bufbuild/protobuf"
 import type { CallOptions } from "@connectrpc/connect"
 import type { Transport } from "@connectrpc/connect"
 import type { Brand } from "utility-types"
@@ -16,7 +17,7 @@ export type TransportFactory = {
 export type TransportOptions = {
   baseUrl: string
   useBinaryFormat: boolean
-  typeRegistry?: import("@bufbuild/protobuf").IMessageTypeRegistry
+  typeRegistry?: Registry
   getToken: () => Promise<string>
 }
 

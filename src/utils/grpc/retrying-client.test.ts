@@ -1,9 +1,10 @@
 import { Code, ConnectError, createRouterTransport } from "@connectrpc/connect"
-import { DocumentService } from "@gen/document/v1/document_service_connect"
-import type { ApplyTransactionsRequest } from "@gen/document/v1/document_service_pb"
-import { GetClientStatsResponse } from "@gen/document/v1/document_service_pb"
-
-import type { PartialMessage } from "@bufbuild/protobuf"
+import {
+  type ApplyTransactionsRequestSchema,
+  DocumentService,
+  GetClientStatsResponseSchema,
+} from "@gen/document/v1/document_service_pb"
+import { create, type MessageInitShape } from "@bufbuild/protobuf"
 import { ValueNotifier } from "@utils/observable-notifier-value"
 import { describe, expect, expectTypeOf, it, vi } from "vitest"
 import type { KeepaliveTransport } from "../../transport/types"
@@ -62,7 +63,9 @@ describe("RetryingPromiseClient", () => {
       const c = {} as unknown as RetryingClient<typeof DocumentService>
       expectTypeOf(c.applyTransactions)
         .parameter(0)
-        .toMatchObjectType<PartialMessage<ApplyTransactionsRequest>>()
+        .toEqualTypeOf<
+          MessageInitShape<typeof ApplyTransactionsRequestSchema>
+        >()
       expectTypeOf(c.applyTransactions).parameter(1).toExtend<
         | undefined
         | {
@@ -82,7 +85,7 @@ describe("RetryingPromiseClient", () => {
   })
 
   it("should forward successful network calls", async () => {
-    const response = new GetClientStatsResponse({
+    const response = create(GetClientStatsResponseSchema, {
       clientInfo: [{ name: "hello" }],
     })
     const transport = createRouterTransport(({ service }) => {
@@ -99,7 +102,7 @@ describe("RetryingPromiseClient", () => {
   })
 
   it("should retry on network unavailable errors", async () => {
-    const response = new GetClientStatsResponse({
+    const response = create(GetClientStatsResponseSchema, {
       clientInfo: [{ name: "hello" }],
     })
     let threwError = false
@@ -127,7 +130,7 @@ describe("RetryingPromiseClient", () => {
   })
 
   it("should retry on network unknown errors", async () => {
-    const response = new GetClientStatsResponse({
+    const response = create(GetClientStatsResponseSchema, {
       clientInfo: [{ name: "hello" }],
     })
     let threwError = false
@@ -155,7 +158,7 @@ describe("RetryingPromiseClient", () => {
   })
 
   it("should return an error on unknown errors", async () => {
-    const response = new GetClientStatsResponse({
+    const response = create(GetClientStatsResponseSchema, {
       clientInfo: [{ name: "hello" }],
     })
     let threwError = false
@@ -183,7 +186,7 @@ describe("RetryingPromiseClient", () => {
   })
 
   it("on error, should wrap the original error as error cause", async () => {
-    const response = new GetClientStatsResponse({
+    const response = create(GetClientStatsResponseSchema, {
       clientInfo: [{ name: "hello" }],
     })
     let threwError = false
@@ -215,7 +218,7 @@ describe("RetryingPromiseClient", () => {
   it("should keep notifier true if network call succeeds", async () => {
     const transport = createRouterTransport(({ service }) => {
       service(DocumentService, {
-        getClientStats: () => new GetClientStatsResponse(),
+        getClientStats: () => create(GetClientStatsResponseSchema),
       })
     })
 
@@ -236,7 +239,7 @@ describe("RetryingPromiseClient", () => {
   it("should keep set notifier to true if false if network call succeeds", async () => {
     const transport = createRouterTransport(({ service }) => {
       service(DocumentService, {
-        getClientStats: () => new GetClientStatsResponse(),
+        getClientStats: () => create(GetClientStatsResponseSchema),
       })
     })
 
@@ -263,7 +266,7 @@ describe("RetryingPromiseClient", () => {
             threwError = true
             throw new ConnectError("test", Code.Unavailable)
           }
-          return new GetClientStatsResponse()
+          return create(GetClientStatsResponseSchema)
         },
       })
     })

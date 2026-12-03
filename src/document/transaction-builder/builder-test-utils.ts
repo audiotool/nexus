@@ -1,9 +1,13 @@
-import type { Modification } from "@gen/document/v1/document_service_pb"
-import { Transaction } from "@gen/document/v1/document_service_pb"
+import {
+  type Modification,
+  type Transaction,
+  TransactionSchema,
+} from "@gen/document/v1/document_service_pb"
 import type { TransactionBuilder } from "."
 import { nexusDocumentState } from "../document-state/state"
 import { EntityQuery } from "../query/entity"
 import { transactionBuilder } from "./builder"
+import { create } from "@bufbuild/protobuf"
 
 /** This is a utility for writing tests that need transactions.
  *
@@ -31,7 +35,7 @@ export const collectingTransactionBuilder = (): {
   return {
     t: builder,
     modifications,
-    getTransaction: () => new Transaction({ modifications }),
+    getTransaction: () => create(TransactionSchema, { modifications }),
   }
 }
 

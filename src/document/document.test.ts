@@ -1,4 +1,5 @@
-import { Transaction } from "@gen/document/v1/document_service_pb"
+import { create } from "@bufbuild/protobuf"
+import { TransactionSchema } from "@gen/document/v1/document_service_pb"
 import { sleep } from "@utils/lang"
 import { ValueNotifier } from "@utils/observable-notifier-value"
 import { beforeEach, describe, expect, it } from "vitest"
@@ -158,7 +159,7 @@ describe("gateway blocking", () => {
           return []
         }
         initialTransactionReturned = true
-        return [new Transaction()]
+        return [create(TransactionSchema)]
       },
     }
     return {

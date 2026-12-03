@@ -6,7 +6,6 @@
     use them directly in the generated code.
 */
 
-import type { PlainMessage } from "@bufbuild/protobuf"
 import type {
   Bool,
   Float,
@@ -23,10 +22,10 @@ type PointerOptions = {
 
 /** All options that can be attached to a nexus field */
 export type NexusFieldOptions = {
-  int32?: PlainMessage<Int32>
-  uint32?: PlainMessage<UInt32>
-  float?: PlainMessage<Float>
-  bool?: PlainMessage<Bool>
+  int32?: Int32
+  uint32?: UInt32
+  float?: Float
+  bool?: Bool
   pointer?: PointerOptions
   target?: {
     // Redefined here because message lists target type as `TargetType[]`, but
@@ -34,7 +33,7 @@ export type NexusFieldOptions = {
     is: (keyof typeof TargetType)[]
   }
   immutable?: boolean
-  list?: Omit<PlainMessage<ListOptions>, "elementIs"> & {
+  list?: Omit<ListOptions, "elementIs" | "$typeName"> & {
     // Redefined here because message lists target type as `TargetType[]`, but
     // serializing to json results in `(keyof typeof TargetType)[]`
     elementIs?: (keyof typeof TargetType)[]

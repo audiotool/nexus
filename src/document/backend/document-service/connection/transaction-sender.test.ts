@@ -1,14 +1,16 @@
 import { Code, ConnectError } from "@connectrpc/connect"
 import type { RehomableRetryingClient } from "@utils/grpc/rehomable-retrying-client"
 import type { RetryingClient } from "@utils/grpc/retrying-client"
-import type { DocumentService } from "@gen/document/v1/document_service_connect"
 import {
-  ApplyTransactionsResponse,
-  Transaction,
+  type ApplyTransactionsResponse,
+  ApplyTransactionsResponseSchema,
+  type DocumentService,
+  TransactionSchema,
 } from "@gen/document/v1/document_service_pb"
 import { throw_ } from "@utils/lang"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import { createTransactionSender } from "./transaction-sender"
+import { create } from "@bufbuild/protobuf"
 
 type ApplyTransactionsFn = RetryingClient<
   typeof DocumentService
@@ -51,11 +53,11 @@ describe("transaction-sender", () => {
       const applyCompleted = Promise.withResolvers<void>()
       const documentService = createDocumentService(() => {
         applyCompleted.resolve()
-        return Promise.resolve(new ApplyTransactionsResponse())
+        return Promise.resolve(create(ApplyTransactionsResponseSchema))
       })
 
       const sender = createTransactionSender(documentService, "test")
-      const tx = new Transaction({ id: "tx-1" })
+      const tx = create(TransactionSchema, { id: "tx-1" })
 
       sender.sendNextTransaction(tx)
       await applyCompleted.promise
@@ -74,12 +76,12 @@ describe("transaction-sender", () => {
       const applyCompleted = Promise.withResolvers<void>()
       const documentService = createDocumentService(() => {
         applyCompleted.resolve()
-        return Promise.resolve(new ApplyTransactionsResponse())
+        return Promise.resolve(create(ApplyTransactionsResponseSchema))
       })
 
       const sender = createTransactionSender(documentService, "test")
-      const tx1 = new Transaction({ id: "tx-1" })
-      const tx2 = new Transaction({ id: "tx-2" })
+      const tx1 = create(TransactionSchema, { id: "tx-1" })
+      const tx2 = create(TransactionSchema, { id: "tx-2" })
 
       // Send both before the loop processes them - these will be batched due
       // to js' async nature.
@@ -98,12 +100,12 @@ describe("transaction-sender", () => {
 
     it("should resolve with undefined on success", async () => {
       const documentService = createDocumentService(() =>
-        Promise.resolve(new ApplyTransactionsResponse()),
+        Promise.resolve(create(ApplyTransactionsResponseSchema)),
       )
 
       const sender = createTransactionSender(documentService, "test")
       const result = await sender.sendNextTransaction(
-        new Transaction({ id: "tx-1" }),
+        create(TransactionSchema, { id: "tx-1" }),
       )
 
       expect(result).toBeUndefined()
@@ -113,7 +115,7 @@ describe("transaction-sender", () => {
     it("should resolve with error string if backend returns error for transaction", async () => {
       const documentService = createDocumentService(() =>
         Promise.resolve(
-          new ApplyTransactionsResponse({
+          create(ApplyTransactionsResponseSchema, {
             errors: { "tx-1": "validation failed" }, // error for tx-1
           }),
         ),
@@ -121,7 +123,7 @@ describe("transaction-sender", () => {
 
       const sender = createTransactionSender(documentService, "test")
       const result = await sender.sendNextTransaction(
-        new Transaction({ id: "tx-1" }),
+        create(TransactionSchema, { id: "tx-1" }),
       )
 
       expect(result).toBe("validation failed")
@@ -131,7 +133,7 @@ describe("transaction-sender", () => {
     it("should resolve errors/successes if transactions are batched", async () => {
       const documentService = createDocumentService(() =>
         Promise.resolve(
-          new ApplyTransactionsResponse({
+          create(ApplyTransactionsResponseSchema, {
             errors: { "tx-1": "tx-1 failed", "tx-3": "tx-3 failed" }, // error for tx-1, tx-2
           }),
         ),
@@ -139,16 +141,16 @@ describe("transaction-sender", () => {
 
       const sender = createTransactionSender(documentService, "test")
       const tx1Result = sender.sendNextTransaction(
-        new Transaction({ id: "tx-1" }),
+        create(TransactionSchema, { id: "tx-1" }),
       )
       const tx2Result = sender.sendNextTransaction(
-        new Transaction({ id: "tx-2" }),
+        create(TransactionSchema, { id: "tx-2" }),
       )
       const tx3Result = sender.sendNextTransaction(
-        new Transaction({ id: "tx-3" }),
+        create(TransactionSchema, { id: "tx-3" }),
       )
       const tx4Result = sender.sendNextTransaction(
-        new Transaction({ id: "tx-4" }),
+        create(TransactionSchema, { id: "tx-4" }),
       )
 
       // the backend reply will be an error object containing errors for _some_ transactions;
@@ -165,14 +167,14 @@ describe("transaction-sender", () => {
 
     it("should throw if called after terminate", async () => {
       const documentService = createDocumentService(() =>
-        Promise.resolve(new ApplyTransactionsResponse()),
+        Promise.resolve(create(ApplyTransactionsResponseSchema)),
       )
       const sender = createTransactionSender(documentService, "test")
 
       await sender.terminate()
 
       await expect(
-        sender.sendNextTransaction(new Transaction({ id: "tx-1" })),
+        sender.sendNextTransaction(create(TransactionSchema, { id: "tx-1" })),
       ).rejects.toThrow("tried sending transaction after termination")
     })
   })
@@ -180,11 +182,13 @@ describe("transaction-sender", () => {
   describe("rehome behavior", () => {
     it("should reset the rehome backoff after a successful send", async () => {
       const documentService = createDocumentService(() =>
-        Promise.resolve(new ApplyTransactionsResponse()),
+        Promise.resolve(create(ApplyTransactionsResponseSchema)),
       )
 
       const sender = createTransactionSender(documentService, "test")
-      await sender.sendNextTransaction(new Transaction({ id: "tx-1" }))
+      await sender.sendNextTransaction(
+        create(TransactionSchema, { id: "tx-1" }),
+      )
 
       expect(documentService.resetRehomeBackoff).toHaveBeenCalled()
       await sender.terminate()
@@ -212,12 +216,12 @@ describe("transaction-sender", () => {
             }),
           )
         }
-        return Promise.resolve(new ApplyTransactionsResponse())
+        return Promise.resolve(create(ApplyTransactionsResponseSchema))
       }, rehomeFn)
 
       const sender = createTransactionSender(documentService, "test")
       const result = await sender.sendNextTransaction(
-        new Transaction({ id: "tx-1" }),
+        create(TransactionSchema, { id: "tx-1" }),
       )
 
       expect(result).toBeUndefined()
@@ -246,7 +250,7 @@ describe("transaction-sender", () => {
 
       const rejection = captureUnhandledRejection()
       const sender = createTransactionSender(documentService, "test")
-      sender.sendNextTransaction(new Transaction({ id: "tx-1" }))
+      sender.sendNextTransaction(create(TransactionSchema, { id: "tx-1" }))
 
       const reason = await rejection
       expect(reason).toBeInstanceOf(Error)
@@ -279,12 +283,12 @@ describe("transaction-sender", () => {
             }),
           )
         }
-        return Promise.resolve(new ApplyTransactionsResponse())
+        return Promise.resolve(create(ApplyTransactionsResponseSchema))
       }, rehomeFn)
 
       const sender = createTransactionSender(documentService, "test")
       const result = await sender.sendNextTransaction(
-        new Transaction({ id: "tx-1" }),
+        create(TransactionSchema, { id: "tx-1" }),
       )
 
       expect(result).toBeUndefined()
@@ -312,7 +316,7 @@ describe("transaction-sender", () => {
 
       const rejection = captureUnhandledRejection()
       const sender = createTransactionSender(documentService, "test")
-      sender.sendNextTransaction(new Transaction({ id: "tx-1" }))
+      sender.sendNextTransaction(create(TransactionSchema, { id: "tx-1" }))
 
       const reason = await rejection
       expect(reason).toBeInstanceOf(Error)
@@ -340,7 +344,7 @@ describe("transaction-sender", () => {
 
       const rejection = captureUnhandledRejection()
       const sender = createTransactionSender(documentService, "test")
-      sender.sendNextTransaction(new Transaction({ id: "tx-1" }))
+      sender.sendNextTransaction(create(TransactionSchema, { id: "tx-1" }))
 
       const reason = await rejection
       expect(reason).toBeInstanceOf(Error)
@@ -369,7 +373,7 @@ describe("transaction-sender", () => {
             }),
           )
         }
-        return Promise.resolve(new ApplyTransactionsResponse())
+        return Promise.resolve(create(ApplyTransactionsResponseSchema))
       }, rehomeFn)
 
       const sender = createTransactionSender(documentService, "test")
@@ -377,10 +381,10 @@ describe("transaction-sender", () => {
       // Queue two transactions synchronously so they're batched on the
       // first send attempt.
       const tx1Result = sender.sendNextTransaction(
-        new Transaction({ id: "tx-1" }),
+        create(TransactionSchema, { id: "tx-1" }),
       )
       const tx2Result = sender.sendNextTransaction(
-        new Transaction({ id: "tx-2" }),
+        create(TransactionSchema, { id: "tx-2" }),
       )
 
       await Promise.all([tx1Result, tx2Result])
@@ -404,7 +408,7 @@ describe("transaction-sender", () => {
           (request.transactions ?? []).map((t) => t.id ?? throw_()),
         )
         if (seenBatches.length > 1) {
-          return Promise.resolve(new ApplyTransactionsResponse())
+          return Promise.resolve(create(ApplyTransactionsResponseSchema))
         }
         firstSendStarted.resolve()
         // A server that silently stopped answering: only an abort settles the call.
@@ -416,7 +420,9 @@ describe("transaction-sender", () => {
       })
 
       const sender = createTransactionSender(documentService, "test")
-      const result = sender.sendNextTransaction(new Transaction({ id: "tx-1" }))
+      const result = sender.sendNextTransaction(
+        create(TransactionSchema, { id: "tx-1" }),
+      )
       await firstSendStarted.promise
       sender.reconnect()
       await result
@@ -442,13 +448,13 @@ describe("transaction-sender", () => {
 
       const sender = createTransactionSender(documentService, "test")
       // send a transaction to the backend
-      sender.sendNextTransaction(new Transaction({ id: "tx-1" }))
+      sender.sendNextTransaction(create(TransactionSchema, { id: "tx-1" }))
 
       // Start termination while transaction is pending
       const terminatePromise = sender.terminate()
 
       // Complete the backend response
-      waitToRespond.resolve(new ApplyTransactionsResponse())
+      waitToRespond.resolve(create(ApplyTransactionsResponseSchema))
       await terminatePromise
 
       // Verify the transaction was received by the server before termination completed

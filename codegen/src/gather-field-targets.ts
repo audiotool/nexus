@@ -1,5 +1,4 @@
 import { DescMessage } from "@bufbuild/protobuf"
-import { localName } from "@bufbuild/protoplugin/ecmascript"
 import * as opt_pb from "../../src/gen/audiotool/document/v1/opt/opt_pb"
 import { findOptions, getFieldOptions, toTypeName } from "./utils"
 
@@ -24,10 +23,10 @@ export const gatherFieldTargets = (
     message.fields.forEach((field) => {
       const opts = getFieldOptions(field)
       opts.target?.is?.forEach((is) => {
-        pushSymbol(is, `${name}.${localName(field)}`)
+        pushSymbol(is, `${name}.${field.localName}`)
       })
       opts.list?.elementIs?.forEach((is) => {
-        pushSymbol(is, `${name}.${localName(field)}`)
+        pushSymbol(is, `${name}.${field.localName}`)
       })
     })
   })

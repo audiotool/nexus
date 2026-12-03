@@ -7,7 +7,7 @@
     "build": "vite build"
   },
   "dependencies": {
-    "@audiotool/nexus": "link:../.."
+    "@audiotool/nexus": "file:../.."
   },
   "devDependencies": {
     "typescript": "^5",

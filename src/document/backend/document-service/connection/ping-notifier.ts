@@ -1,4 +1,4 @@
-import type { DocumentService } from "@gen/document/v1/document_service_connect"
+import type { DocumentService } from "@gen/document/v1/document_service_pb"
 import type { RetryingClient } from "@utils/grpc/retrying-client"
 import { asyncInterval } from "@utils/lang"
 import { Notifier, type Observable } from "@utils/observable-notifier"

@@ -2,6 +2,7 @@ import type { DescMessage } from "@bufbuild/protobuf"
 import { throw_ } from "../../src/utils/lang.js"
 import type { GeneratedFile } from "./file"
 import {
+  elementType,
   getFieldOptions,
   isEntity,
   toConstructorName,
@@ -95,12 +96,12 @@ export const ${createSymbol("entityUrlToTypeKey")} = {
       .join(",\n")}
 } as const
 
-/** Entity type keys to their message classes */
+/** Entity type keys to their message schemas */
 export const ${createSymbol("entityMessageTypes")} = {
     ${entityMessages
       .map(
         (message: DescMessage): string =>
-          `${entityNames.get(message.typeName) ?? throw_()}: ${file.import(`${message.name}:${message.name}_pb`, false, toProtoGeneratedFilePath(message))}`,
+          `${entityNames.get(message.typeName) ?? throw_()}: ${file.import(`${message.name}Schema`, false, toProtoGeneratedFilePath(message))}`,
       )
       .join(",\n")}
 }`)
@@ -111,11 +112,12 @@ export const ${createSymbol("entityMessageTypes")} = {
 const hasRequiredField = (message: DescMessage): boolean =>
   message.fields.some((field) => {
     const options = getFieldOptions(field)
-    if (field.fieldKind === "message" && field.message.name === "Pointer") {
+    const element = elementType(field)
+    if (element.kind === "message" && element.message.name === "Pointer") {
       return (options.pointer ?? throw_()).required
     }
-    if (field.fieldKind === "message") {
-      return hasRequiredField(field.message)
+    if (element.kind === "message") {
+      return hasRequiredField(element.message)
     }
     return false
   })

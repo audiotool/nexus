@@ -8,8 +8,7 @@ export type Arr<N extends number> = `[${N}]`
 /** Submessage type. Use like: Submessage<"foo", SubmessageType> to get fields "foo", "foo/x" etc */
 /** @internal */
 export type Submessage<Name extends string, Subtypes extends string> =
-  | Name
-  | `${Name}/${Subtypes}`
+  Name | `${Name}/${Subtypes}`
 
 /** @internal */
 export type AdsrEnvelopePath =
@@ -131,11 +130,7 @@ export type BasslinePatternPath =
 
 /** @internal */
 export type BasslineStepPath =
-  | "key"
-  | "transposeOctaves"
-  | "isActive"
-  | "doesSlide"
-  | "isAccented"
+  "key" | "transposeOctaves" | "isActive" | "doesSlide" | "isAccented"
 
 /** @internal */
 export type Beatbox8Path =
@@ -193,36 +188,23 @@ export type Beatbox8SnaredrumPath = "gain" | "tone" | "snappy" | "audioOutput"
 
 /** @internal */
 export type Beatbox8TomCongaLowPath =
-  | "gain"
-  | "tuning"
-  | "instrumentTypeIndex"
-  | "audioOutput"
+  "gain" | "tuning" | "instrumentTypeIndex" | "audioOutput"
 
 /** @internal */
 export type Beatbox8TomCongaMidPath =
-  | "gain"
-  | "tuning"
-  | "instrumentTypeIndex"
-  | "audioOutput"
+  "gain" | "tuning" | "instrumentTypeIndex" | "audioOutput"
 
 /** @internal */
 export type Beatbox8TomCongaHighPath =
-  | "gain"
-  | "tuning"
-  | "instrumentTypeIndex"
-  | "audioOutput"
+  "gain" | "tuning" | "instrumentTypeIndex" | "audioOutput"
 
 /** @internal */
 export type Beatbox8RimClavesPath =
-  | "gain"
-  | "instrumentTypeIndex"
-  | "audioOutput"
+  "gain" | "instrumentTypeIndex" | "audioOutput"
 
 /** @internal */
 export type Beatbox8ClapMaracasPath =
-  | "gain"
-  | "instrumentTypeIndex"
-  | "audioOutput"
+  "gain" | "instrumentTypeIndex" | "audioOutput"
 
 /** @internal */
 export type Beatbox8CowbellPath = "gain" | "audioOutput"
@@ -284,19 +266,11 @@ export type Beatbox9PatternStepPath =
 
 /** @internal */
 export type Beatbox9BassdrumPath =
-  | "gain"
-  | "tone"
-  | "attack"
-  | "decay"
-  | "audioOutput"
+  "gain" | "tone" | "attack" | "decay" | "audioOutput"
 
 /** @internal */
 export type Beatbox9SnaredrumPath =
-  | "gain"
-  | "tune"
-  | "tone"
-  | "snappy"
-  | "audioOutput"
+  "gain" | "tune" | "tone" | "snappy" | "audioOutput"
 
 /** @internal */
 export type Beatbox9TomPath = "gain" | "tune" | "decay" | "audioOutput"
@@ -309,10 +283,7 @@ export type Beatbox9ClapPath = "gain" | "audioOutput"
 
 /** @internal */
 export type Beatbox9HihatPath =
-  | "gain"
-  | "closedDecay"
-  | "openDecay"
-  | "audioOutput"
+  "gain" | "closedDecay" | "openDecay" | "audioOutput"
 
 /** @internal */
 export type Beatbox9CrashPath = "gain" | "tune" | "audioOutput"
@@ -413,10 +384,7 @@ export type CurvePath =
 
 /** @internal */
 export type CurvePassPath =
-  | "cutoffFrequencyHz"
-  | "filterSlopeIndex"
-  | "q"
-  | "isEnabled"
+  "cutoffFrequencyHz" | "filterSlopeIndex" | "q" | "isEnabled"
 
 /** @internal */
 export type CurveShelfPath = "centerFrequencyHz" | "gainDb" | "isEnabled"
@@ -496,10 +464,7 @@ export type GraphicalEQPath =
 
 /** @internal */
 export type GraphicalEQFilterPath =
-  | "gainDb"
-  | "frequencyHz"
-  | "q"
-  | "stereoSeparation"
+  "gainDb" | "frequencyHz" | "q" | "stereoSeparation"
 
 /** @internal */
 export type GravityPath =
@@ -522,10 +487,7 @@ export type GravityPath =
 
 /** @internal */
 export type GroovePath =
-  | "functionIndex"
-  | "durationTicks"
-  | "impact"
-  | "displayName"
+  "functionIndex" | "durationTicks" | "impact" | "displayName"
 
 /** @internal */
 export type HeisenbergPath =
@@ -634,11 +596,7 @@ export type HelmholtzPath =
 
 /** @internal */
 export type HelmholtzFilterPath =
-  | "isActive"
-  | "gain"
-  | "panning"
-  | "frequencyNote"
-  | "frequencyTuneSemitones"
+  "isActive" | "gain" | "panning" | "frequencyNote" | "frequencyTuneSemitones"
 
 /** @internal */
 export type KoboltPath =
@@ -746,16 +704,11 @@ export type MatrixArpeggiatorPatternPath =
 
 /** @internal */
 export type MatrixArpeggiatorPatternStepPath =
-  | "overrideVelocity"
-  | "stepVelocity"
-  | "isMuted"
-  | "isTied"
-  | "isChord"
+  "overrideVelocity" | "stepVelocity" | "isMuted" | "isTied" | "isChord"
 
 /** @internal */
 export type MicroTuningOctavePath =
-  | Submessage<"semitones", Arr<0 | 1 | 2 | 3 | 4>>
-  | "displayName"
+  Submessage<"semitones", Arr<0 | 1 | 2 | 3 | 4>> | "displayName"
 
 /** @internal */
 export type MinimixerPath =
@@ -785,22 +738,15 @@ export type MinimixerChannelPath =
 
 /** @internal */
 export type MixerStripDisplayParametersPath =
-  | "orderAmongStrips"
-  | "displayName"
-  | "colorIndex"
+  "orderAmongStrips" | "displayName" | "colorIndex"
 
 /** @internal */
 export type MixerStripFaderParametersPath =
-  | "panning"
-  | "postGain"
-  | "isMuted"
-  | "isSoloed"
+  "panning" | "postGain" | "isMuted" | "isSoloed"
 
 /** @internal */
 export type MixerTrimFilterPath =
-  | "highPassCutoffFrequencyHz"
-  | "lowPassCutoffFrequencyHz"
-  | "isActive"
+  "highPassCutoffFrequencyHz" | "lowPassCutoffFrequencyHz" | "isActive"
 
 /** @internal */
 export type MixerAuxPath =
@@ -1007,13 +953,11 @@ export type PulverisateurOscillatorCPath =
 
 /** @internal */
 export type PulverisateurNoisePath =
-  | Submessage<"channel", PulverisateurChannelPath>
-  | "color"
+  Submessage<"channel", PulverisateurChannelPath> | "color"
 
 /** @internal */
 export type PulverisateurAudioPath =
-  | Submessage<"channel", PulverisateurChannelPath>
-  | "drive"
+  Submessage<"channel", PulverisateurChannelPath> | "drive"
 
 /** @internal */
 export type PulverisateurFilterPath =
@@ -1047,20 +991,14 @@ export type PulverisateurFilterEnvelopePath =
 
 /** @internal */
 export type PulverisateurAmplitudeEnvelopePath =
-  | "attackMs"
-  | "decayMs"
-  | "decayIsLooped"
-  | "sustainFactor"
-  | "releaseMs"
+  "attackMs" | "decayMs" | "decayIsLooped" | "sustainFactor" | "releaseMs"
 
 /** @internal */
 export type PulverisateurChannelPath = "isActive" | "panning" | "gain"
 
 /** @internal */
 export type PulverisateurOscillatorPath =
-  | "tuneSemitones"
-  | "tuneOctaves"
-  | "waveform"
+  "tuneSemitones" | "tuneOctaves" | "waveform"
 
 /** @internal */
 export type QuantumPath =
@@ -1167,27 +1105,18 @@ export type RasselbockChannelPath =
 
 /** @internal */
 export type RasselbockShufflePath =
-  | "intervalIndex"
-  | "seed"
-  | "isMuted"
-  | "isSoloed"
+  "intervalIndex" | "seed" | "isMuted" | "isSoloed"
 
 /** @internal */
 export type RasselbockSpeedPath = "speedRatioIndex" | "isMuted" | "isSoloed"
 
 /** @internal */
 export type RasselbockStopPath =
-  | "durationIndex"
-  | "doesSpinback"
-  | "isMuted"
-  | "isSoloed"
+  "durationIndex" | "doesSpinback" | "isMuted" | "isSoloed"
 
 /** @internal */
 export type RasselbockGatePath =
-  | "intervalDurationIndex"
-  | "durationFactor"
-  | "isMuted"
-  | "isSoloed"
+  "intervalDurationIndex" | "durationFactor" | "isMuted" | "isSoloed"
 
 /** @internal */
 export type RasselbockStutterPath =
@@ -1570,10 +1499,7 @@ export type AudioRegionPath =
 
 /** @internal */
 export type AudioTrackPath =
-  | "orderAmongTracks"
-  | "isEnabled"
-  | "groove"
-  | "player"
+  "orderAmongTracks" | "isEnabled" | "groove" | "player"
 
 /** @internal */
 export type AutomationCollectionPath = never
@@ -1589,15 +1515,11 @@ export type AutomationEventPath =
 
 /** @internal */
 export type AutomationRegionPath =
-  | Submessage<"region", RegionPath>
-  | "collection"
-  | "track"
+  Submessage<"region", RegionPath> | "collection" | "track"
 
 /** @internal */
 export type AutomationTrackPath =
-  | "orderAmongTracks"
-  | "isEnabled"
-  | "automatedParameter"
+  "orderAmongTracks" | "isEnabled" | "automatedParameter"
 
 /** @internal */
 export type TempoAutomationTrackPath = "isEnabled"
@@ -1616,23 +1538,15 @@ export type NoteCollectionPath = never
 
 /** @internal */
 export type NoteRegionPath =
-  | Submessage<"region", RegionPath>
-  | "collection"
-  | "track"
+  Submessage<"region", RegionPath> | "collection" | "track"
 
 /** @internal */
 export type NoteTrackPath =
-  | "orderAmongTracks"
-  | "isEnabled"
-  | "groove"
-  | "player"
+  "orderAmongTracks" | "isEnabled" | "groove" | "player"
 
 /** @internal */
 export type PatternRegionPath =
-  | Submessage<"region", RegionPath>
-  | "patternIndex"
-  | "track"
-  | "restart"
+  Submessage<"region", RegionPath> | "patternIndex" | "track" | "restart"
 
 /** @internal */
 export type PatternTrackPath = "orderAmongTracks" | "isEnabled" | "player"

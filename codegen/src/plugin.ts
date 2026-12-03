@@ -1,5 +1,4 @@
-import type { Schema } from "@bufbuild/protoplugin"
-import { createEcmaScriptPlugin } from "@bufbuild/protoplugin"
+import { createEcmaScriptPlugin, type Schema } from "@bufbuild/protoplugin"
 import { generateTs } from "./ts-generator"
 
 export const protocGenAudiotoolNexus = createEcmaScriptPlugin({

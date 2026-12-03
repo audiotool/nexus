@@ -3,13 +3,18 @@ import {
   type DescField,
   type DescMessage,
 } from "@bufbuild/protobuf"
-import { localName } from "@bufbuild/protoplugin/ecmascript"
 import * as opt_pb from "../../src/gen/audiotool/document/v1/opt/opt_pb"
 import { throw_ } from "../../src/utils/lang.js"
 import type { GeneratedFile } from "./file"
 import type { NexusFieldOptions } from "./options"
 import { messageIsEntity } from "./ts-generator"
-import { findOptions, getFieldOptions, typeNameToEntityName } from "./utils"
+import {
+  elementType,
+  findOptions,
+  getFieldOptions,
+  isRepeated,
+  typeNameToEntityName,
+} from "./utils"
 
 export const generateSchemaDetails = (
   file: GeneratedFile,
@@ -58,10 +63,10 @@ const processField = (
   prefix = isArrayElement ? `${prefix}:[]` : `${prefix}:${field.number}`
 
   // array elements have name [], rest normal field name
-  const fieldName = isArrayElement ? "[]" : localName(field)
+  const fieldName = isArrayElement ? "[]" : field.localName
 
   // if we're not in an array, but the field is repeated, then we go down the array route
-  if (field.repeated && !isArrayElement) {
+  if (isRepeated(field) && !isArrayElement) {
     return [
       // prefix with []
       `"${prefix}": {
@@ -75,11 +80,11 @@ const processField = (
     ]
   }
 
+  const element = elementType(field)
   // if we're a pointer field or a scalar, then we're a primitive.
   if (
-    field.fieldKind === "scalar" ||
-    (field.fieldKind === "message" &&
-      field.message.typeName === "audiotool.document.v1.Pointer")
+    element.kind === "scalar" ||
+    element.message.typeName === "audiotool.document.v1.Pointer"
   ) {
     return [
       `"${prefix}": {
@@ -87,9 +92,9 @@ const processField = (
             targetTypes: ${optionsToTargets(options, isArrayElement)},
             immutable: ${options?.immutable ?? false},
             primitive: ${
-              field.fieldKind === "scalar"
+              element.kind === "scalar"
                 ? // split into two because it's easier: scalar
-                  getPrimitiveInfo(file, field)
+                  getPrimitiveInfo(file, field, element.scalar)
                 : // pointer
                   getPrimitiveInfoForPointer(field)
             },
@@ -98,29 +103,27 @@ const processField = (
     ]
   }
   // else we're dealing with a submessage.
-  if (field.fieldKind === "message") {
-    return [
-      // message itself:
-      `"${prefix}": {
-            type: "object",
-            targetTypes: ${optionsToTargets(options, isArrayElement)},
-            fieldName: "${fieldName}",
-          },`,
-      // and its fields:
-      ...toSchemaFields(file, prefix, field.message),
-    ]
-  }
-  throw new Error("unsupported field kind: " + field.fieldKind)
+  return [
+    // message itself:
+    `"${prefix}": {
+          type: "object",
+          targetTypes: ${optionsToTargets(options, isArrayElement)},
+          fieldName: "${fieldName}",
+        },`,
+    // and its fields:
+    ...toSchemaFields(file, prefix, element.message),
+  ]
 }
 
 /** the "primitive" subtype of a scalar field indicating what kind of primitive */
 const getPrimitiveInfo = (
   file: GeneratedFile,
-  field: DescField & { fieldKind: "scalar" },
+  field: DescField,
+  scalar: ScalarType,
 ): string => {
   const options = getFieldOptions(field)
-  const scalarType = `${file.import("ScalarType", false)}.${ScalarType[field.scalar]}`
-  switch (field.scalar) {
+  const scalarType = `${file.import("ScalarType", false)}.${ScalarType[scalar]}`
+  switch (scalar) {
     case ScalarType.FIXED32:
     case ScalarType.FIXED64:
     case ScalarType.FLOAT:
@@ -136,7 +139,7 @@ const getPrimitiveInfo = (
       return `{
       type: "number",
       scalarType: ${scalarType},
-      range: ${getMinMax(field.scalar, options)},
+      range: ${getMinMax(scalar, options)},
       }`
     case ScalarType.BOOL:
       return `{
@@ -155,7 +158,7 @@ const getPrimitiveInfo = (
       scalarType: ${scalarType},
       }`
     default:
-      field.scalar satisfies never
+      scalar satisfies never
       return ""
   }
 }
@@ -166,16 +169,14 @@ const getMinMax = (
 ): string => {
   switch (scalarType) {
     case ScalarType.INT32:
-      return JSON.stringify(
+      return rangeToJson(
         fieldOptions.int32?.range ?? { min: i32min, max: i32max },
       )
     case ScalarType.UINT32:
-      return JSON.stringify(
-        fieldOptions.uint32?.range ?? { min: 0, max: u32max },
-      )
+      return rangeToJson(fieldOptions.uint32?.range ?? { min: 0, max: u32max })
     case ScalarType.FLOAT:
       return fieldOptions.float?.range !== undefined
-        ? JSON.stringify(fieldOptions.float.range)
+        ? rangeToJson(fieldOptions.float.range)
         : "{ min: -Infinity, max: +Infinity }"
 
     default:
@@ -187,10 +188,12 @@ const getMinMax = (
   }
 }
 
+/** Range option messages carry protobuf-es' `$typeName`, which must not end up in the output. */
+const rangeToJson = (range: { min: number; max: number }): string =>
+  JSON.stringify({ min: range.min, max: range.max })
+
 /** The "primitive" subtype of a primitive field indicating what kind of primitive */
-const getPrimitiveInfoForPointer = (
-  field: DescField & { fieldKind: "message" },
-): string => {
+const getPrimitiveInfoForPointer = (field: DescField): string => {
   const options = getFieldOptions(field)
   return `{
     type: "nexus-location",

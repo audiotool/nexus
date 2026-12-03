@@ -16,6 +16,8 @@ import { type Empty } from "@gen/document/v1/empty_nexus"
  *
  *  A parametric equalizer in the form of a stompbox.
  *
+ *  Deprecated: use Curve, the mixer equalizer, or Centroid channels instead.
+ *
  *
  * @category Device Entities*/
 export type StompboxParametricEqualizer = {

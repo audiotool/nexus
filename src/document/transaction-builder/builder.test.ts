@@ -1,20 +1,26 @@
-import { Modification } from "@gen/document/v1/document_service_pb"
+import {
+  type Modification,
+  ModificationSchema,
+} from "@gen/document/v1/document_service_pb"
 
 import { throw_ } from "@utils/lang"
 import { beforeEach, describe, expect, it } from "vitest"
 import type { NexusEntity } from "../entity"
 
-import { Any } from "@bufbuild/protobuf"
-import { anyEntityToTypeKey, mustUnpackEntity } from "@document/entity-utils"
-import { StompboxCrusher } from "@gen/document/v1/entity/stompbox_crusher/v1/stompbox_crusher_pb"
+import { create } from "@bufbuild/protobuf"
+import {
+  anyEntityToTypeKey,
+  mustUnpackEntity,
+  packedEntity,
+} from "@document/entity-utils"
+import { StompboxCrusherSchema } from "@gen/document/v1/entity/stompbox_crusher/v1/stompbox_crusher_pb"
 import * as docpreset from "@gen/document/v1/preset/v1/preset_pb"
-import { Preset } from "@gen/preset/v1/preset_pb"
+import { PresetSchema } from "@gen/preset/v1/preset_pb"
 
 import { FMX_PARAMETER_SLOT_COUNT } from "@api/plugins/fmx-parameters"
 import { NexusPreset } from "@api/preset-api"
 import { NexusDocument } from "../document"
 import { createWasmNexusValidator } from "../backend/document-service/wasm-nexus-validator"
-import { packedEntity } from "@document/entity-utils"
 import {
   nexusDocumentState,
   type NexusDocumentState,
@@ -28,7 +34,7 @@ import {
 } from "./builder"
 import { createDefaultEntityMessage } from "./create-default-entity"
 import { type DevicePresetEntityType } from "./prepare-preset"
-
+import { anyPack } from "@bufbuild/protobuf/wkt"
 type TestContext = {
   builder: TransactionBuilder
   appliedModifications: Modification[]
@@ -162,12 +168,13 @@ describe("transaction builder", () => {
       it<TestContext>("should create the correct entity", (context) => {
         const crusher = context.builder.create("stompboxCrusher", {})
         expect(context.appliedModifications).toMatchObject([
-          new Modification({
+          create(ModificationSchema, {
             modification: {
               case: "create",
               value: {
-                entity: Any.pack(
-                  new StompboxCrusher({
+                entity: anyPack(
+                  StompboxCrusherSchema,
+                  create(StompboxCrusherSchema, {
                     id: crusher.id,
                     audioInput: {},
                     audioOutput: {},
@@ -216,8 +223,8 @@ describe("transaction builder", () => {
         target.bits = 4
 
         const preset: NexusPreset<"stompboxCrusher"> = {
-          meta: new Preset({ name: presetName }),
-          data: new docpreset.Preset({
+          meta: create(PresetSchema, { name: presetName }),
+          data: create(docpreset.PresetSchema, {
             target: packedEntity("stompboxCrusher", target),
             relatives: [],
           }),

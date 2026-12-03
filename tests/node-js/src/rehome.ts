@@ -13,7 +13,10 @@
 import { Code, ConnectError, type Transport } from "@connectrpc/connect"
 import { createAudiotoolClient, createPATAuth } from "@audiotool/nexus"
 import { throw_ } from "@audiotool/nexus/utils"
-import { createDiskWasmLoader, createNodeTransport } from "../../../dist/node"
+import {
+  createDiskWasmLoader,
+  createNodeTransport,
+} from "@audiotool/nexus/node"
 
 const PAT = process.env.AT_PAT ?? throw_("AT_PAT is required")
 const SCENARIO = process.env.SCENARIO ?? "wrong-server"
@@ -62,13 +65,12 @@ const logError = (method: string, error: unknown) => {
 
 /** Wraps the document service transport, so it can be cut off. */
 const interruptible = (transport: Transport): Transport => ({
-  unary: async (service, method, signal, timeoutMs, header, input, ctx) => {
+  unary: async (method, signal, timeoutMs, header, input, ctx) => {
     if (blocked) {
       throw new ConnectError("simulated outage", Code.Unavailable)
     }
     try {
       return await transport.unary(
-        service,
         method,
         signal,
         timeoutMs,
@@ -81,7 +83,7 @@ const interruptible = (transport: Transport): Transport => ({
       throw error
     }
   },
-  stream: async (service, method, signal, timeoutMs, header, input, ctx) => {
+  stream: async (method, signal, timeoutMs, header, input, ctx) => {
     if (blocked) {
       throw new ConnectError("simulated outage", Code.Unavailable)
     }
@@ -92,7 +94,6 @@ const interruptible = (transport: Transport): Transport => ({
       : controller.signal
     try {
       const response = await transport.stream(
-        service,
         method,
         combined,
         timeoutMs,
@@ -125,9 +126,8 @@ const interruptible = (transport: Transport): Transport => ({
 /** Logs (and optionally rewrites) the document service url of every OpenSession answer. */
 const observed = (transport: Transport): Transport => ({
   ...transport,
-  unary: async (service, method, signal, timeoutMs, header, input, ctx) => {
+  unary: async (method, signal, timeoutMs, header, input, ctx) => {
     const response = await transport.unary(
-      service,
       method,
       signal,
       timeoutMs,

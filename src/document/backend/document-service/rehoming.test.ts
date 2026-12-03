@@ -1,13 +1,18 @@
+import { create } from "@bufbuild/protobuf"
 import { Code, ConnectError, createRouterTransport } from "@connectrpc/connect"
-import { DocumentService } from "@gen/document/v1/document_service_connect"
 import {
-  ApplyTransactionsResponse,
-  AttachResponse,
-  Noop,
-  PingResponse,
-  Transaction,
+  ApplyTransactionsResponseSchema,
+  AttachResponseSchema,
+  DocumentService,
+  NoopSchema,
+  PingResponseSchema,
+  type Transaction,
+  TransactionSchema,
 } from "@gen/document/v1/document_service_pb"
-import { OpenSessionResponse } from "@gen/project/v1/project_service_pb"
+import {
+  type OpenSessionResponse,
+  OpenSessionResponseSchema,
+} from "@gen/project/v1/project_service_pb"
 import { createRehomableRetryingClient } from "@utils/grpc/rehomable-retrying-client"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import {
@@ -39,10 +44,12 @@ const createFakeServer = (opts: {
         if (!server.ownsProject) {
           throw new ConnectError("not assigned", Code.FailedPrecondition)
         }
-        yield new AttachResponse({
+        yield create(AttachResponseSchema, {
           message: {
             case: "noop",
-            value: new Noop({ serverCommitIndex: opts.serverCommitIndex }),
+            value: create(NoopSchema, {
+              serverCommitIndex: opts.serverCommitIndex,
+            }),
           },
         })
         await new Promise<void>((resolve, reject) => {
@@ -58,9 +65,9 @@ const createFakeServer = (opts: {
           throw new ConnectError("not assigned", Code.FailedPrecondition)
         }
         server.receivedTransactionIds.push(...req.transactions.map((t) => t.id))
-        return new ApplyTransactionsResponse()
+        return create(ApplyTransactionsResponseSchema)
       },
-      ping: () => new PingResponse(),
+      ping: () => create(PingResponseSchema),
     })
   }) as KeepaliveTransport
   return { server, transport }
@@ -120,7 +127,7 @@ describe("rehoming the document service connection", () => {
     expect(connection.connectionOk.getValue()).toBe(true)
 
     const result = connection.sendNextTransaction(
-      new Transaction({ id: "local-1" }),
+      create(TransactionSchema, { id: "local-1" }),
     )
     await vi.advanceTimersByTimeAsync(100)
 
@@ -136,7 +143,7 @@ describe("rehoming the document service connection", () => {
     // the server stops owning the project, but its attach stream stays open
     a.ownsProject = false
     const result = connection.sendNextTransaction(
-      new Transaction({ id: "local-1" }),
+      create(TransactionSchema, { id: "local-1" }),
     )
     await vi.advanceTimersByTimeAsync(100)
 
@@ -152,7 +159,7 @@ describe("rehoming the document service connection", () => {
     const { a, b, connection } = await setup()
 
     const result = connection.sendNextTransaction(
-      new Transaction({ id: "local-1" }),
+      create(TransactionSchema, { id: "local-1" }),
     )
     a.unassign()
     await vi.advanceTimersByTimeAsync(100)
@@ -191,7 +198,7 @@ describe("createGetDocumentServiceUrl", () => {
 
   it("returns the document service url of the session", async () => {
     const projectService = createProjectService(
-      new OpenSessionResponse({
+      create(OpenSessionResponseSchema, {
         session: { documentServiceUrl: "https://worker-2" },
       }),
     )
@@ -219,7 +226,7 @@ describe("createGetDocumentServiceUrl", () => {
 
   it("returns an error if the session has no document service url", async () => {
     const url = await createGetDocumentServiceUrl(
-      createProjectService(new OpenSessionResponse({ session: {} })),
+      createProjectService(create(OpenSessionResponseSchema, { session: {} })),
       "projects/test",
     )()
 

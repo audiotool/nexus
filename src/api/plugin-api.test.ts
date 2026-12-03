@@ -1,40 +1,49 @@
-import { Any } from "@bufbuild/protobuf"
+import { create, toBinary, type MessageInitShape } from "@bufbuild/protobuf"
+import { anyPack, AnySchema } from "@bufbuild/protobuf/wkt"
 import { Code, ConnectError, createRouterTransport } from "@connectrpc/connect"
-import { AuthService } from "@gen/auth/v1/auth_service_connect"
-import { OperationService } from "@gen/longrunning/v1/operation_connect"
-import { Operation, Status } from "@gen/longrunning/v1/operation_pb"
+import { AuthService } from "@gen/auth/v1/auth_service_pb"
 import {
-  PluginConvertInfo,
-  PluginValidationInfo,
+  OperationSchema,
+  OperationService,
+  StatusSchema,
+} from "@gen/longrunning/v1/operation_pb"
+import {
+  PluginConvertInfoSchema,
+  PluginValidationInfoSchema,
 } from "@gen/plugin/event/v1/plugin_event_pb"
 import {
-  PluginAsset,
+  type PluginAsset,
+  PluginAssetSchema,
   PluginAssetTakedownReason,
 } from "@gen/plugin/v1/plugin_asset_pb"
-import { PluginAssetService } from "@gen/plugin/v1/plugin_asset_service_connect"
-import { FmxPlugin, PluginMetadata } from "@gen/plugin/v1/plugin_metadata_pb"
+import { PluginAssetService } from "@gen/plugin/v1/plugin_asset_service_pb"
 import {
-  Plugin,
+  FmxPluginSchema,
+  PluginMetadataSchema,
+} from "@gen/plugin/v1/plugin_metadata_pb"
+import {
+  type Plugin,
+  PluginSchema,
   PluginTakedownReason,
   PluginType,
   PluginVisibility,
 } from "@gen/plugin/v1/plugin_pb"
-import { PluginService } from "@gen/plugin/v1/plugin_service_connect"
-import type {
-  ListPluginsRequest,
-  UpdatePluginRequest,
+import {
+  type ListPluginsRequest,
+  PluginService,
+  type UpdatePluginRequest,
 } from "@gen/plugin/v1/plugin_service_pb"
 import {
   ValidationError,
-  ValidationReport,
-  Violation,
+  ValidationReportSchema,
+  type Violation,
+  ViolationSchema,
 } from "@gen/pluginvalidator/v1/plugin_validator_report_pb"
 import { describe, expect, it, vi } from "vitest"
 import type { KeepaliveTransport } from "../transport/types"
 import { NexusDocument } from "@document/document"
 import { createPluginUtil } from "./plugin-api"
 import { computeFmxContentSha256 } from "./plugins/fmx-content-sha256"
-
 const ok = async <T>(result: Promise<T | Error>) => {
   const value = await result
   if (value instanceof Error) {
@@ -75,8 +84,11 @@ const carrier = {
 }
 const gain = { id: 7, name: "Gain", min: -24, max: 24, default: 0, label: "dB" }
 
-const asset = (name: string, overrides: Partial<PluginAsset> = {}) =>
-  new PluginAsset({
+const asset = (
+  name: string,
+  overrides: MessageInitShape<typeof PluginAssetSchema> = {},
+) =>
+  create(PluginAssetSchema, {
     name,
     plugin: PLUGIN,
     metadataUrl: `https://cdn/${name}/metadata.binpb`,
@@ -96,19 +108,26 @@ const setup = (
   } = {},
 ) => {
   const plugins = props.plugins ?? [
-    new Plugin({ name: PLUGIN, displayName: "Vocoder", currentAsset: ASSET }),
+    create(PluginSchema, {
+      name: PLUGIN,
+      displayName: "Vocoder",
+      currentAsset: ASSET,
+    }),
   ]
   const assets = props.assets ?? [asset(ASSET), asset(OLD_ASSET)]
   const metadataFor = (name: string) =>
     new Uint8Array(
-      new PluginMetadata({
-        metadata: {
-          case: "fmx",
-          value: new FmxPlugin({
-            fmxFileUrl: `https://cdn/${name}/plugin.fmx`,
-          }),
-        },
-      }).toBinary(),
+      toBinary(
+        PluginMetadataSchema,
+        create(PluginMetadataSchema, {
+          metadata: {
+            case: "fmx",
+            value: create(FmxPluginSchema, {
+              fmxFileUrl: `https://cdn/${name}/plugin.fmx`,
+            }),
+          },
+        }),
+      ),
     )
   const files: Record<string, string | Uint8Array<ArrayBuffer>> =
     props.files ?? {
@@ -192,7 +211,7 @@ describe("PluginsAPI.get", () => {
   it("sets iconUrl only if the plugin has an icon", async () => {
     const withIcon = setup({
       plugins: [
-        new Plugin({
+        create(PluginSchema, {
           name: PLUGIN,
           currentAsset: ASSET,
           imageUrl: "https://cdn/icon.png",
@@ -277,7 +296,7 @@ describe("PluginsAPI.get", () => {
   })
 
   it("loads the plugin's current metadata even if the file is cached", async () => {
-    const plugin = new Plugin({
+    const plugin = create(PluginSchema, {
       name: PLUGIN,
       displayName: "Vocoder",
       currentAsset: ASSET,
@@ -290,7 +309,7 @@ describe("PluginsAPI.get", () => {
 
   it("throws for a plugin without a current asset", async () => {
     const { api } = setup({
-      plugins: [new Plugin({ name: PLUGIN, currentAsset: "" })],
+      plugins: [create(PluginSchema, { name: PLUGIN, currentAsset: "" })],
     })
     expect(await failure(api.get(PLUGIN))).toMatch(/has no file yet/)
   })
@@ -334,8 +353,16 @@ describe("PluginsAPI.get", () => {
 })
 
 describe("PluginsAPI.search", () => {
-  const plugin = (name: string, overrides: Partial<Plugin> = {}) =>
-    new Plugin({ name, displayName: name, currentAsset: "x", ...overrides })
+  const plugin = (
+    name: string,
+    overrides: MessageInitShape<typeof PluginSchema> = {},
+  ) =>
+    create(PluginSchema, {
+      name,
+      displayName: name,
+      currentAsset: "x",
+      ...overrides,
+    })
 
   it("only lists usable plugins, most favorited first", async () => {
     const { api, listRequests } = setup()
@@ -474,7 +501,7 @@ describe("PluginsAPI.upload", () => {
     const plugins = new Map([
       [
         PLUGIN,
-        new Plugin({
+        create(PluginSchema, {
           name: PLUGIN,
           displayName: "Vocoder",
           currentAsset: OLD_ASSET,
@@ -485,14 +512,17 @@ describe("PluginsAPI.upload", () => {
     const files: Record<string, string | Uint8Array<ArrayBuffer>> = {}
     const addFiles = (name: string, fmx: string | Uint8Array<ArrayBuffer>) => {
       files[`https://cdn/${name}/metadata.binpb`] = new Uint8Array(
-        new PluginMetadata({
-          metadata: {
-            case: "fmx",
-            value: new FmxPlugin({
-              fmxFileUrl: `https://cdn/${name}/plugin.fmx`,
-            }),
-          },
-        }).toBinary(),
+        toBinary(
+          PluginMetadataSchema,
+          create(PluginMetadataSchema, {
+            metadata: {
+              case: "fmx",
+              value: create(FmxPluginSchema, {
+                fmxFileUrl: `https://cdn/${name}/plugin.fmx`,
+              }),
+            },
+          }),
+        ),
       )
       files[`https://cdn/${name}/plugin.fmx`] = fmx
     }
@@ -504,14 +534,17 @@ describe("PluginsAPI.upload", () => {
     const cancelled: string[] = []
     const uploads: RequestInit[] = []
     let pendingChecks = props.pendingChecks ?? 0
-    let finishedOperation = new Operation()
+    let finishedOperation = create(OperationSchema)
 
     const transport = createRouterTransport(({ service }) => {
       service(PluginService, {
         getPlugin: (request) => ({ plugin: plugins.get(request.name) }),
         createPlugin: (request) => {
           props.onCreatePlugin?.()
-          const plugin = new Plugin({ ...request.plugin, name: "plugins/new" })
+          const plugin: Plugin = {
+            ...(request.plugin ?? create(PluginSchema)),
+            name: "plugins/new",
+          }
           created.push(plugin)
           plugins.set(plugin.name, plugin)
           return { plugin }
@@ -537,7 +570,7 @@ describe("PluginsAPI.upload", () => {
           pluginAsset: assets.get(request.name),
         }),
         createPluginAsset: (request) => ({
-          pluginAsset: new PluginAsset({
+          pluginAsset: create(PluginAssetSchema, {
             name: "pluginAssets/new",
             plugin: request.plugin,
           }),
@@ -549,19 +582,20 @@ describe("PluginsAPI.upload", () => {
         },
         uploadPluginAssetFinished: (request) => {
           if (props.violations !== undefined) {
-            finishedOperation = new Operation({
+            finishedOperation = create(OperationSchema, {
               name: "operations/1",
               done: true,
-              metadata: Any.pack(
-                new PluginConvertInfo({
-                  report: new ValidationReport({
+              metadata: anyPack(
+                PluginConvertInfoSchema,
+                create(PluginConvertInfoSchema, {
+                  report: create(ValidationReportSchema, {
                     violations: props.violations,
                   }),
                 }),
               ),
               result: {
                 case: "error",
-                value: new Status({ message: "invalid" }),
+                value: create(StatusSchema, { message: "invalid" }),
               },
             })
           } else {
@@ -571,14 +605,17 @@ describe("PluginsAPI.upload", () => {
             })
             assets.set(name, uploadedAsset)
             addFiles(name, uploads[0].body as Uint8Array<ArrayBuffer>)
-            finishedOperation = new Operation({
+            finishedOperation = create(OperationSchema, {
               name: "operations/1",
               done: true,
-              result: { case: "response", value: Any.pack(uploadedAsset) },
+              result: {
+                case: "response",
+                value: anyPack(PluginAssetSchema, uploadedAsset),
+              },
             })
           }
           return pendingChecks > 0
-            ? new Operation({ name: "operations/1" })
+            ? create(OperationSchema, { name: "operations/1" })
             : finishedOperation
         },
       })
@@ -588,7 +625,7 @@ describe("PluginsAPI.upload", () => {
           return {
             operation:
               pendingChecks > 0
-                ? new Operation({ name: "operations/1" })
+                ? create(OperationSchema, { name: "operations/1" })
                 : finishedOperation,
           }
         },
@@ -690,11 +727,11 @@ describe("PluginsAPI.upload", () => {
   it("throws with the broken rules, and deletes the new plugin", async () => {
     const { api, deleted, updates } = setupUpload({
       violations: [
-        new Violation({
+        create(ViolationSchema, {
           field: "metadata.params[0]",
           description: "needs a name",
         }),
-        new Violation({ description: "the wasm module is missing" }),
+        create(ViolationSchema, { description: "the wasm module is missing" }),
       ],
     })
     expect(await failure(api.upload({ file }))).toMatch(
@@ -794,18 +831,19 @@ describe("PluginsAPI.validate", () => {
             : { uploadEndpoint: { uploadUrl: UPLOAD_URL, headers: {} } }
         },
         submitPluginToValidator: () =>
-          new Operation({
+          create(OperationSchema, {
             name: "operations/validate",
             done: true,
-            metadata: Any.pack(
-              new PluginValidationInfo({
-                report: new ValidationReport({
+            metadata: anyPack(
+              PluginValidationInfoSchema,
+              create(PluginValidationInfoSchema, {
+                report: create(ValidationReportSchema, {
                   violations: props.violations ?? [],
                   error: props.error ?? ValidationError.NONE,
                 }),
               }),
             ),
-            result: { case: "response", value: new Any() },
+            result: { case: "response", value: create(AnySchema) },
           }),
       })
     }) as KeepaliveTransport
@@ -829,7 +867,7 @@ describe("PluginsAPI.validate", () => {
   it("returns the rules a file breaks", async () => {
     const { api } = setupValidate({
       violations: [
-        new Violation({
+        create(ViolationSchema, {
           field: "metadata.params[0].default",
           description: "must be in [-60, 12], got 13",
         }),

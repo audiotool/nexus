@@ -8,9 +8,14 @@ import {
   type NexusDocumentState,
 } from "./document-state/state"
 
-import { Modification, Transaction } from "@gen/document/v1/document_service_pb"
+import {
+  type Modification,
+  type Transaction,
+  TransactionSchema,
+} from "@gen/document/v1/document_service_pb"
 import { EntityTypeKey } from "./entity-utils"
 import { NexusEventManager } from "./event-manager"
+import { create } from "@bufbuild/protobuf"
 import { mockNexusGateway } from "./mock/mock-gateway"
 import { mockNexusValidator } from "./mock/mock-validator"
 import { EntityQuery } from "./query/entity"
@@ -277,7 +282,7 @@ export class NexusDocument {
           lock?.release()
           return []
         }
-        this.#gateway?.send(new Transaction({ modifications }))
+        this.#gateway?.send(create(TransactionSchema, { modifications }))
         // release the lock if it was taken inside this method
         lock?.release()
         return modifications

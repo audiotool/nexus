@@ -1,4 +1,4 @@
-import type { ServiceType } from "@bufbuild/protobuf"
+import type { DescService } from "@bufbuild/protobuf"
 import { sleep } from "@utils/lang"
 import {
   ValueNotifier,
@@ -34,7 +34,7 @@ import {
  * every following one waits {@link REHOME_BACKOFF_MS} first. Callers end the
  * streak via `resetRehomeBackoff` once the backend answers successfully.
  */
-export type RehomableRetryingClient<S extends ServiceType> =
+export type RehomableRetryingClient<S extends DescService> =
   RetryingClient<S> & {
     /**
      * Re-home to a freshly-assigned backend by fetching a new base URL,
@@ -74,7 +74,7 @@ const REHOMABLE_CLIENT_METHOD_NAMES = [
  * against `initialBaseUrl`. After a successful re-home, subsequent method dispatches
  * go through a client built against the URL returned by `getNextBaseUrl`.
  */
-export const createRehomableRetryingClient = async <S extends ServiceType>({
+export const createRehomableRetryingClient = async <S extends DescService>({
   service,
   initialBaseUrl,
   getNextBaseUrl,
@@ -88,7 +88,7 @@ export const createRehomableRetryingClient = async <S extends ServiceType>({
   createTransport: (baseUrl: string) => Promise<KeepaliveTransport>
   retryOptions?: RetryingPromiseClientOptions
 }): Promise<RehomableRetryingClient<S>> => {
-  for (const name of Object.keys(service.methods)) {
+  for (const name of Object.keys(service.method)) {
     if (REHOMABLE_CLIENT_METHOD_NAMES.includes(name)) {
       throw new Error(
         `trying to construct a rehomable retrying client with a method named ${name}, can't`,
@@ -147,7 +147,7 @@ export const createRehomableRetryingClient = async <S extends ServiceType>({
   // dispatch time. We iterate at runtime so new methods added to the service
   // are forwarded without code changes here.
   const forwarded = {} as Record<string, unknown>
-  for (const name of Object.keys(service.methods)) {
+  for (const name of Object.keys(service.method)) {
     forwarded[name] = (...args: unknown[]) =>
       (
         currentClient as unknown as Record<

@@ -1,6 +1,7 @@
+import { create } from "@bufbuild/protobuf"
 import { packedEntity } from "@document/entity-utils"
-import { Modification } from "@gen/document/v1/document_service_pb"
-import { Pointer } from "@gen/document/v1/pointer_pb"
+import { ModificationSchema } from "@gen/document/v1/document_service_pb"
+import { type Pointer, PointerSchema } from "@gen/document/v1/pointer_pb"
 import type { DeepPartial } from "utility-types"
 import { describe, expect, it, vi } from "vitest"
 import type { NexusEntity } from "../entity"
@@ -31,7 +32,7 @@ describe("NexusDocumentState", () => {
       // fails if this isn't done.
       expect(() =>
         state.applyModification(
-          new Modification({
+          create(ModificationSchema, {
             modification: {
               case: "update",
               value: {
@@ -58,7 +59,7 @@ describe("NexusDocumentState", () => {
       state._addEntityTypeForId("foo", "noteTrack")
       expect(() =>
         state.applyModification(
-          new Modification({
+          create(ModificationSchema, {
             modification: {
               case: "update",
               value: {
@@ -83,7 +84,7 @@ describe("NexusDocumentState", () => {
 
   describe("NexusDocumentState creates entities", () => {
     const tinyGainCreate = (id: string) =>
-      new Modification({
+      create(ModificationSchema, {
         modification: {
           case: "create",
           value: {
@@ -111,7 +112,7 @@ describe("NexusDocumentState", () => {
         state.applyModification(tinyGainCreate("id"))
 
         state.applyModification(
-          new Modification({
+          create(ModificationSchema, {
             modification: {
               case: "delete",
               value: {
@@ -126,7 +127,7 @@ describe("NexusDocumentState", () => {
       it("should create the correct entity", () => {
         const state = nexusDocumentState()
         state.applyModification(
-          new Modification({
+          create(ModificationSchema, {
             modification: {
               case: "create",
               value: {
@@ -173,7 +174,7 @@ describe("NexusDocumentState", () => {
       it("should init uninitialized fields", () => {
         const state = nexusDocumentState()
         state.applyModification(
-          new Modification({
+          create(ModificationSchema, {
             modification: {
               case: "create",
               value: {
@@ -210,7 +211,7 @@ describe("NexusDocumentState", () => {
         state.applyModification(tinyGainCreate("id"))
 
         state.applyModification(
-          new Modification({
+          create(ModificationSchema, {
             modification: {
               case: "update",
               value: {
@@ -260,7 +261,7 @@ describe("NexusDocumentState", () => {
       it("should create the helmholtz correctly with arrays", () => {
         const state = nexusDocumentState()
         state.applyModification(
-          new Modification({
+          create(ModificationSchema, {
             modification: {
               case: "create",
               value: {
@@ -348,7 +349,7 @@ describe("NexusDocumentState", () => {
       it("should update an array field correctly", () => {
         const state = nexusDocumentState()
         state.applyModification(
-          new Modification({
+          create(ModificationSchema, {
             modification: {
               case: "create",
               value: {
@@ -368,7 +369,7 @@ describe("NexusDocumentState", () => {
         )
 
         state.applyModification(
-          new Modification({
+          create(ModificationSchema, {
             modification: {
               case: "update",
               value: {
@@ -417,7 +418,7 @@ describe("NexusDocumentState", () => {
       it("should update an pointer field correctly", () => {
         const state = nexusDocumentState()
         state.applyModification(
-          new Modification({
+          create(ModificationSchema, {
             modification: {
               case: "create",
               value: {
@@ -438,7 +439,7 @@ describe("NexusDocumentState", () => {
         state._addEntityTypeForId("test", "microTuningOctave")
 
         state.applyModification(
-          new Modification({
+          create(ModificationSchema, {
             modification: {
               case: "update",
               value: {
@@ -504,7 +505,7 @@ describe("NexusDocumentState", () => {
       })
       state.applyModification(noteTrackCreate("id"))
       state.applyModification(
-        new Modification({
+        create(ModificationSchema, {
           modification: {
             case: "update",
             value: {
@@ -547,7 +548,7 @@ describe("NexusDocumentState", () => {
       })
       state.applyModification(noteTrackCreate("id"))
       state.applyModification(
-        new Modification({
+        create(ModificationSchema, {
           modification: {
             case: "update",
             value: {
@@ -576,7 +577,7 @@ describe("NexusDocumentState", () => {
       state.applyModification(noteTrackCreate("id"))
       state._addEntityTypeForId("foo", "heisenberg")
       state.applyModification(
-        new Modification({
+        create(ModificationSchema, {
           modification: {
             case: "update",
             value: {
@@ -609,7 +610,7 @@ describe("NexusDocumentState", () => {
         },
       })
       state.applyModification(
-        new Modification({
+        create(ModificationSchema, {
           modification: {
             case: "create",
             value: {
@@ -628,7 +629,7 @@ describe("NexusDocumentState", () => {
         }),
       )
       state.applyModification(
-        new Modification({
+        create(ModificationSchema, {
           modification: {
             case: "update",
             value: {
@@ -660,7 +661,7 @@ describe("NexusDocumentState", () => {
       state.applyModification(noteTrackCreate("id"))
       const placement = state.entities.get("id")
       state.applyModification(
-        new Modification({
+        create(ModificationSchema, {
           modification: {
             case: "delete",
             value: {
@@ -681,7 +682,7 @@ describe("NexusDocumentState", () => {
       })
       state.applyModification(noteTrackCreate("id"))
       state.applyModification(
-        new Modification({
+        create(ModificationSchema, {
           modification: {
             case: "delete",
             value: {
@@ -704,14 +705,14 @@ describe("NexusDocumentState", () => {
       state.applyModification(
         noteTrackCreate(
           "id",
-          new Pointer({
+          create(PointerSchema, {
             entityId: "target",
             fieldIndex: [2, 3],
           }),
         ),
       )
       state.applyModification(
-        new Modification({
+        create(ModificationSchema, {
           modification: {
             case: "delete",
             value: {
@@ -738,7 +739,7 @@ describe("NexusDocumentState", () => {
       state.applyModification(
         noteTrackCreate(
           "id",
-          new Pointer({
+          create(PointerSchema, {
             entityId: "old target",
             fieldIndex: [2, 3],
           }),
@@ -746,7 +747,7 @@ describe("NexusDocumentState", () => {
       )
       state._addEntityTypeForId("new target", "heisenberg")
       state.applyModification(
-        new Modification({
+        create(ModificationSchema, {
           modification: {
             case: "update",
 
@@ -784,7 +785,7 @@ describe("NexusDocumentState", () => {
       state.applyModification(
         noteTrackCreate(
           "id",
-          new Pointer({
+          create(PointerSchema, {
             entityId: "old target",
             fieldIndex: [2, 3],
           }),
@@ -792,7 +793,7 @@ describe("NexusDocumentState", () => {
       )
       state._addEntityTypeForId("new target", "heisenberg")
       state.applyModification(
-        new Modification({
+        create(ModificationSchema, {
           modification: {
             case: "update",
 
@@ -830,7 +831,7 @@ describe("NexusDocumentState", () => {
       state.applyModification(
         noteTrackCreate(
           "id",
-          new Pointer({
+          create(PointerSchema, {
             entityId: "old target",
             fieldIndex: [2, 3],
           }),
@@ -838,7 +839,7 @@ describe("NexusDocumentState", () => {
       )
       state._addEntityTypeForId("target", "noteTrack")
       state.applyModification(
-        new Modification({
+        create(ModificationSchema, {
           modification: {
             case: "update",
 
@@ -874,14 +875,14 @@ describe("NexusDocumentState", () => {
       state.applyModification(
         noteTrackCreate(
           "id",
-          new Pointer({
+          create(PointerSchema, {
             entityId: "target",
             fieldIndex: [2, 3],
           }),
         ),
       )
       state.applyModification(
-        new Modification({
+        create(ModificationSchema, {
           modification: {
             case: "delete",
 
@@ -912,7 +913,7 @@ describe("NexusDocumentState", () => {
       state.applyModification(
         noteTrackCreate(
           "id",
-          new Pointer({
+          create(PointerSchema, {
             entityId: "foo",
             fieldIndex: [2, 3],
           }),
@@ -928,7 +929,7 @@ describe("NexusDocumentState", () => {
       state.applyModification(
         noteTrackCreate(
           "id",
-          new Pointer({
+          create(PointerSchema, {
             entityId: "foo",
             fieldIndex: [2, 3],
           }),
@@ -949,7 +950,7 @@ describe("NexusDocumentState", () => {
       state.applyModification(
         noteTrackCreate(
           "id",
-          new Pointer({
+          create(PointerSchema, {
             entityId: "foo",
             fieldIndex: [2, 3],
           }),
@@ -959,7 +960,7 @@ describe("NexusDocumentState", () => {
       state.applyModification(
         noteTrackCreate(
           "id2",
-          new Pointer({
+          create(PointerSchema, {
             entityId: "foo",
             fieldIndex: [2, 3],
           }),
@@ -983,7 +984,7 @@ describe("NexusDocumentState", () => {
       state.applyModification(
         noteTrackCreate(
           "id",
-          new Pointer({
+          create(PointerSchema, {
             entityId: "foo",
             fieldIndex: [2, 3],
           }),
@@ -993,7 +994,7 @@ describe("NexusDocumentState", () => {
       state.applyModification(
         noteTrackCreate(
           "id2",
-          new Pointer({
+          create(PointerSchema, {
             entityId: "foo",
             fieldIndex: [2, 3],
           }),
@@ -1001,7 +1002,7 @@ describe("NexusDocumentState", () => {
       )
 
       state.applyModification(
-        new Modification({
+        create(ModificationSchema, {
           modification: {
             case: "delete",
             value: {
@@ -1024,7 +1025,7 @@ describe("NexusDocumentState", () => {
       state.applyModification(
         noteTrackCreate(
           "id",
-          new Pointer({
+          create(PointerSchema, {
             entityId: "foo",
             fieldIndex: [2, 3],
           }),
@@ -1032,7 +1033,7 @@ describe("NexusDocumentState", () => {
       )
 
       state.applyModification(
-        new Modification({
+        create(ModificationSchema, {
           modification: {
             case: "delete",
             value: {
@@ -1052,7 +1053,7 @@ describe("NexusDocumentState", () => {
       state.applyModification(
         noteTrackCreate(
           "id",
-          new Pointer({
+          create(PointerSchema, {
             entityId: "foo",
             fieldIndex: [2, 3],
           }),
@@ -1060,7 +1061,7 @@ describe("NexusDocumentState", () => {
       )
       state._addEntityTypeForId("bar", "heisenberg")
       state.applyModification(
-        new Modification({
+        create(ModificationSchema, {
           modification: {
             case: "update",
             value: {
@@ -1094,14 +1095,14 @@ describe("NexusDocumentState", () => {
       state.applyModification(
         noteTrackCreate(
           "id",
-          new Pointer({
+          create(PointerSchema, {
             entityId: "foo",
             fieldIndex: [2, 3],
           }),
         ),
       )
       state.applyModification(
-        new Modification({
+        create(ModificationSchema, {
           modification: {
             case: "update",
             value: {
@@ -1128,7 +1129,7 @@ describe("NexusDocumentState", () => {
 
 // note track because it also has a pointer
 const noteTrackCreate = (id: string, player?: Pointer) =>
-  new Modification({
+  create(ModificationSchema, {
     modification: {
       case: "create",
       value: {

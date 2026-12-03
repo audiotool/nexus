@@ -1,4 +1,4 @@
-import type * as bufbuild from "@bufbuild/protoplugin/ecmascript"
+import type * as bufbuild from "@bufbuild/protoplugin"
 import { createSynchronizedPrettier } from "@prettier/sync"
 
 import * as fs from "fs"

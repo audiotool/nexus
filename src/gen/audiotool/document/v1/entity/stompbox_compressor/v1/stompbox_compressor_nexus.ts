@@ -16,6 +16,8 @@ import { type Empty } from "@gen/document/v1/empty_nexus"
  *
  *  A simple compressor in the form of a stompbox.
  *
+ *  Deprecated: use Gravity, Quantum, or the mixer compressor instead
+ *
  *
  * @category Device Entities*/
 export type StompboxCompressor = {

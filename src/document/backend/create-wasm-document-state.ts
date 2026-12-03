@@ -1,4 +1,9 @@
-import { Modification, Transaction } from "@gen/document/v1/document_service_pb"
+import { create, fromBinary, toBinary } from "@bufbuild/protobuf"
+import {
+  ModificationSchema,
+  type Transaction,
+  TransactionSchema,
+} from "@gen/document/v1/document_service_pb"
 import { assert, throw_ } from "@utils/lang"
 import type { WasmLoader } from "../../wasm/types"
 
@@ -113,14 +118,18 @@ const getWasmBuilders = async (): Promise<WasmBuilders> => {
             "tried applying a transaction after document state was terminated",
           )
 
-          const mods = state.applyTransaction(transaction.toBinary())
+          const mods = state.applyTransaction(
+            toBinary(TransactionSchema, transaction),
+          )
 
           if (mods instanceof Object && "error" in mods) {
             return mods.error
           }
 
-          return new Transaction({
-            modifications: mods.rollbacks.map((m) => Modification.fromBinary(m)),
+          return create(TransactionSchema, {
+            modifications: mods.rollbacks.map((m) =>
+              fromBinary(ModificationSchema, m),
+            ),
           })
         },
         terminate(): void {
@@ -148,12 +157,12 @@ const getWasmBuilders = async (): Promise<WasmBuilders> => {
             "tried consolidating after consolidator was terminated",
           )
           const res = consolidator.consolidate(
-            incoming.map((t) => t.toBinary()),
+            incoming.map((t) => toBinary(TransactionSchema, t)),
             rejected,
-            created.map((t) => t.toBinary()),
+            created.map((t) => toBinary(TransactionSchema, t)),
           )
           if (Array.isArray(res)) {
-            return res.map((t) => Transaction.fromBinary(t))
+            return res.map((t) => fromBinary(TransactionSchema, t))
           }
           throw new Error("wasm consolidator returned an error", {
             cause: res?.error ?? "no error string provided by wasm",
@@ -274,7 +283,8 @@ const getDefaultWasmLoader = async (): Promise<WasmLoader> => {
   }
 
   // In browser, use fetch-based loader
-  const { createBrowserWasmLoader } = await import("../../wasm/browser-wasm-loader")
+  const { createBrowserWasmLoader } =
+    await import("../../wasm/browser-wasm-loader")
   return createBrowserWasmLoader()
 }
 

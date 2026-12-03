@@ -1,20 +1,24 @@
-import { proto3 } from "@bufbuild/protobuf"
+import { fromBinary } from "@bufbuild/protobuf"
 import { NexusEntity } from "@document/entity"
-import { AuthService } from "@gen/auth/v1/auth_service_connect"
-import { OperationService } from "@gen/longrunning/v1/operation_connect"
+import { AuthService } from "@gen/auth/v1/auth_service_pb"
+import { OperationService } from "@gen/longrunning/v1/operation_pb"
 import {
   PluginAsset,
   PluginAssetTakedownReason,
 } from "@gen/plugin/v1/plugin_asset_pb"
-import { PluginAssetService } from "@gen/plugin/v1/plugin_asset_service_connect"
-import { PluginMetadata } from "@gen/plugin/v1/plugin_metadata_pb"
+import { PluginAssetService } from "@gen/plugin/v1/plugin_asset_service_pb"
 import {
-  Plugin,
+  type PluginMetadata,
+  PluginMetadataSchema,
+} from "@gen/plugin/v1/plugin_metadata_pb"
+import {
+  type Plugin,
   PluginTakedownReason,
   PluginType,
+  PluginTypeSchema,
   PluginVisibility,
 } from "@gen/plugin/v1/plugin_pb"
-import { PluginService } from "@gen/plugin/v1/plugin_service_connect"
+import { PluginService } from "@gen/plugin/v1/plugin_service_pb"
 import {
   neverThrowingFetch,
   type NeverThrowingFetch,
@@ -341,9 +345,7 @@ const createSearchFilter = (
     expressions.push(`(plugin.current_asset != '')`)
   }
   if (options.type !== undefined) {
-    const typeName = proto3
-      .getEnumType(PluginType)
-      .findNumber(toBackendPluginType(options.type))
+    const typeName = PluginTypeSchema.value[toBackendPluginType(options.type)]
     expressions.push(`(plugin.type == '${typeName?.name}')`)
   }
   return expressions.join(" && ")
@@ -451,7 +453,7 @@ export const createPluginUtil = (
     }
     let metadata: PluginMetadata
     try {
-      metadata = PluginMetadata.fromBinary(metadataBytes)
+      metadata = fromBinary(PluginMetadataSchema, metadataBytes)
     } catch (error) {
       return new Error(`NXS plugin asset ${asset.name} has invalid metadata`, {
         cause: error,

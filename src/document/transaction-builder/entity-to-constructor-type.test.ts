@@ -1,4 +1,5 @@
-import { DesktopAudioCable } from "@gen/document/v1/entity/desktop_audio_cable/v1/desktop_audio_cable_pb"
+import { create } from "@bufbuild/protobuf"
+import { DesktopAudioCableSchema } from "@gen/document/v1/entity/desktop_audio_cable/v1/desktop_audio_cable_pb"
 import { describe, expect, it } from "vitest"
 import { NexusDocument } from "../document"
 import { createEntity } from "../document-state/create-entity"
@@ -39,7 +40,7 @@ describe("Convert default entities to constructor types", () => {
 
     const connection = createEntity(
       () => "tinyGain",
-      new DesktopAudioCable({
+      create(DesktopAudioCableSchema, {
         fromSocket: {
           entityId: fromSocketLoc.entityId,
           fieldIndex: fromSocketLoc.fieldIndex as number[],

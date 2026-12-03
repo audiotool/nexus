@@ -16,6 +16,8 @@ import { type Empty } from "@gen/document/v1/empty_nexus"
  *
  *  The crossfader is a tiny mixer with 2 input channels.
  *
+ *  Deprecated: Low usage in the community, equalizers and mixers can be combined for the same effect
+ *
  *
  * @category Device Entities*/
 export type Crossfader = {

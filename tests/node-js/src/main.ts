@@ -1,6 +1,9 @@
 import { createAudiotoolClient, createPATAuth } from "@audiotool/nexus"
 import { throw_ } from "@audiotool/nexus/utils"
-import { createDiskWasmLoader, createNodeTransport } from "../../../dist/node"
+import {
+  createDiskWasmLoader,
+  createNodeTransport,
+} from "@audiotool/nexus/node"
 
 const PAT = process.env.AT_PAT ?? throw_("AT_PAT is required")
 const projectId = `projects/${

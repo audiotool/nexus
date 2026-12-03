@@ -1,5 +1,5 @@
 import type { EntityTypeKey } from "@document/entity-utils"
-import { Pointer } from "@gen/document/v1/pointer_pb"
+import { type Pointer, PointerSchema } from "@gen/document/v1/pointer_pb"
 import type { SchemaPath } from "@gen/document/v1/utils/path"
 import { Hashable, hashSymbol } from "@utils/hash-map"
 import { v5 } from "uuid"
@@ -8,6 +8,7 @@ import {
   schemaPathToSchemaLocation,
 } from "./schema/converters"
 import type { SchemaLocation } from "./schema/schema-location"
+import { create, toJsonString } from "@bufbuild/protobuf"
 
 /** A NexusLocation describes a location in the document, either an entity itself,
  *  or a specific field of an entity.
@@ -75,7 +76,7 @@ export class NexusLocation implements SchemaLocation, Hashable {
 
   /** @internal */
   toPointerMessage(): Pointer {
-    return new Pointer({
+    return create(PointerSchema, {
       entityId: this.entityId,
       fieldIndex: this.fieldIndex.slice(),
     })
@@ -113,7 +114,7 @@ export class NexusLocation implements SchemaLocation, Hashable {
     const type = getEntityType(pointer.entityId)
     if (type === undefined) {
       throw new Error(
-        `entity type for ${pointer.entityId} is undefined for a set pointer: ${pointer.toJsonString()}`,
+        `entity type for ${pointer.entityId} is undefined for a set pointer: ${toJsonString(PointerSchema, pointer)}`,
       )
     }
     return new NexusLocation(pointer.entityId, type, pointer.fieldIndex.slice())

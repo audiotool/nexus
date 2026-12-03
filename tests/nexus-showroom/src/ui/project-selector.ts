@@ -3,6 +3,7 @@
  */
 
 import type { AuthenticatedClient } from "@audiotool/nexus"
+import { timestampDate } from "@bufbuild/protobuf/wkt"
 import { el, button, clear, status } from "./elements"
 
 type Project = {
@@ -98,7 +99,7 @@ async function loadProjects(
     const projects: Project[] = result.projects.map((p) => ({
       name: p.name,
       displayName: p.displayName || "Untitled Project",
-      updateTime: p.updateTime?.toDate(),
+      updateTime: p.updateTime === undefined ? undefined : timestampDate(p.updateTime),
     }))
 
     if (projects.length === 0) {

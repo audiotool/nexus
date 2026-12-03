@@ -1,5 +1,6 @@
+import { isMessage } from "@bufbuild/protobuf"
 import type { EntityMessage } from "@document/entity-utils"
-import { Pointer } from "@gen/document/v1/pointer_pb"
+import { type Pointer, PointerSchema } from "@gen/document/v1/pointer_pb"
 import { throw_ } from "@utils/lang"
 import toposort from "toposort"
 
@@ -44,7 +45,7 @@ export const visitPointers = (
   of: EntityMessage | unknown,
   callback: (pointer: Pointer) => void,
 ) => {
-  if (of instanceof Pointer) {
+  if (isMessage(of, PointerSchema)) {
     callback(of)
     return
   }
